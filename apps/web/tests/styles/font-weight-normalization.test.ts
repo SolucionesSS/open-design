@@ -118,7 +118,7 @@ describe('product UI font-weight normalization', () => {
     );
 
     expect(baseCss).toMatch(/(?:^|\})\s*body\s*\{[^}]*font-weight:\s*600;/);
-    expect(primitivesCss).toMatch(/(?:^|\})\s*button\s*\{[^}]*font-weight:\s*600;/);
+    expect(primitivesCss).toMatch(/(?:^|\})\s*(?::where\()?button\)?\s*\{[^}]*font-weight:\s*600;/);
     expect(buttonModuleCss).toMatch(/\.button\s*\{[^}]*font-weight:\s*600;/);
   });
 

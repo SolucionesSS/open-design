@@ -1,26 +1,10 @@
-.backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 32px;
-  background: var(--scrim-tint);
-  -webkit-backdrop-filter: var(--scrim-backdrop);
-  backdrop-filter: var(--scrim-backdrop);
-}
-
+/* Panel geometry only. The shared `<Dialog>` owns the backdrop, the panel
+   chrome (surface / radius / shadow) and the focus + inert contract; this file
+   keeps the size and the clip the internal header/footer borders depend on. */
 .modal {
-  display: flex;
-  flex-direction: column;
   width: min(540px, 100%);
-  max-height: min(720px, 100%);
-  background: var(--bg-elevated);
-  border: 1px solid var(--border);
-  border-radius: 16px;
+  max-height: min(720px, calc(100vh - 32px));
   overflow: hidden;
-  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.28);
 }
 
 /* --- header ------------------------------------------------------------- */

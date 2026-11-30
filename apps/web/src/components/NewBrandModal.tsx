@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { Button } from '@open-design/components';
+import { Button, Dialog } from '@open-design/components';
 import { useT } from '../i18n';
 import { useBrandExtract } from '../runtime/useBrandExtract';
 import type { BrandReference } from '../runtime/brand-references';
@@ -71,32 +70,18 @@ export function NewBrandModal({ open, onClose, onCreated }: Props) {
     [starting, run, workspaceContext],
   );
 
-  useEffect(() => {
-    if (!open) return undefined;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') handleClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, handleClose]);
-
   if (!open) return null;
 
-  return createPortal(
-    <div
-      className={styles.backdrop}
-      role="presentation"
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget) handleClose();
-      }}
+  return (
+    <Dialog
+      ariaLabel={t('newBrand.title')}
+      className={styles.modal}
+      closeOnEscape
+      data-testid="new-brand-modal"
+      inertBackground
+      layout="sectioned"
+      onClose={handleClose}
     >
-      <div
-        className={styles.modal}
-        role="dialog"
-        aria-modal="true"
-        aria-label={t('newBrand.title')}
-        data-testid="new-brand-modal"
-      >
         <header className={styles.head}>
           <h2 className={styles.title}>{t('newBrand.title')}</h2>
           <p className={styles.subtitle}>{t('newBrand.subtitle')}</p>
@@ -149,8 +134,6 @@ export function NewBrandModal({ open, onClose, onCreated }: Props) {
             onPick={handlePick}
           />
         </div>
-      </div>
-    </div>,
-    document.body,
+    </Dialog>
   );
 }

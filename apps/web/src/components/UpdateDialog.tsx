@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Dialog, IconButton } from '@open-design/components';
 import type { OpenDesignHostUpdaterStatusSnapshot } from '@open-design/host';
 
 import { Icon } from './Icon';
@@ -180,15 +181,6 @@ export function UpdateDialog() {
     setRestartSafety(null);
     setActionError(null);
   }, [actionBusy, analytics.track, versionProps]);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') close();
-    };
-    document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
-  }, [close, open]);
 
   const checkAgain = useCallback(async () => {
     setActionBusy(true);
@@ -390,30 +382,26 @@ export function UpdateDialog() {
   const primaryDisabled = actionBusy || checking || downloading || installing;
 
   return (
-    <div
-      className={styles.backdrop}
-      onMouseDown={(event) => {
-        if (event.currentTarget === event.target) close();
-      }}
+    <Dialog
+      ariaDescribedBy="update-dialog-status"
+      ariaLabelledBy="update-dialog-title"
+      backdropClassName={styles.backdrop}
+      className={styles.dialog}
+      closeOnEscape
+      data-testid="update-dialog"
+      inertBackground
+      layout="sectioned"
+      onClose={close}
     >
-      <section
-        aria-describedby="update-dialog-status"
-        aria-labelledby="update-dialog-title"
-        aria-modal="true"
-        className={styles.dialog}
-        data-testid="update-dialog"
-        role="dialog"
-      >
-        <button
-          aria-label={t('common.close')}
+        <IconButton
+          label={t('common.close')}
           className={styles.close}
           disabled={actionBusy}
           onClick={close}
           ref={closeRef}
-          type="button"
         >
           <Icon name="close" size={15} />
-        </button>
+        </IconButton>
         <div className={`${styles.icon} ${showSafety ? styles.iconWarning : styles.iconBrand}`} aria-hidden>
           {showSafety ? (
             <Icon name="alert-triangle" size={22} />
@@ -491,7 +479,6 @@ export function UpdateDialog() {
             </button>
           ) : null}
         </div>
-      </section>
-    </div>
+    </Dialog>
   );
 }

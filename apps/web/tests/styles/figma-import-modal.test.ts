@@ -52,10 +52,4 @@ describe('FigmaImportModal chrome', () => {
     expect(notes).toMatch(declaration('margin', '0 16px'));
     expect(notes).toMatch(declaration('width', 'auto'));
   });
-
-  it('tints the backdrop with the shared scrim token', () => {
-    expect(cssDeclarations('.backdrop')).toMatch(
-      declaration('background', 'var\\(--scrim-tint\\)'),
-    );
-  });
 });

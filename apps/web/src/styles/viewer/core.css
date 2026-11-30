@@ -2477,7 +2477,7 @@
   font-weight: 500;
   color: #8A8A8A;
 }
-.comment-side-selectbar .ghost {
+.comment-side-selectbar button:first-of-type {
   height: 28px;
   padding: 0 6px;
   border: 0;
@@ -2487,11 +2487,11 @@
   color: #202020;
   cursor: pointer;
 }
-.comment-side-selectbar .ghost:hover {
+.comment-side-selectbar button:first-of-type:hover {
   color: var(--text);
   text-decoration: underline;
 }
-.comment-side-selectbar .primary {
+.comment-side-selectbar button:not(:first-of-type) {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -2505,13 +2505,13 @@
   font-weight: 500;
   cursor: pointer;
 }
-.comment-side-selectbar .primary:disabled {
+.comment-side-selectbar button:not(:first-of-type):disabled {
   background: color-mix(in srgb, var(--comment-accent) 45%, var(--bg-panel));
   border-color: color-mix(in srgb, var(--comment-accent) 45%, var(--border));
   color: color-mix(in srgb, #fff 68%, var(--text-muted));
   cursor: not-allowed;
 }
-.comment-side-selectbar .primary:hover:not(:disabled) {
+.comment-side-selectbar button:not(:first-of-type):hover:not(:disabled) {
   background: #202020;
   border-color: #202020;
 }

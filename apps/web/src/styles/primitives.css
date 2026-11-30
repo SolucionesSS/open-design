@@ -1,5 +1,13 @@
 /* -------- Buttons --------------------------------------------------- */
-button {
+/*
+ * Reset only. Variant chrome has ONE source of truth: the shared `Button`
+ * (`packages/components/src/button.module.css`). This block exists so a bare
+ * `<button>` still looks like a button, plus the state defaults below — it must
+ * never paint a variant again. Specificity is zeroed with `:where()` so any
+ * component rule wins; the 2026-08-27 regression this guards is documented in
+ * `apps/web/tests/styles/button-hover-default.test.ts`.
+ */
+:where(button) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -24,7 +32,7 @@ button {
     box-shadow var(--duration-ultra-fast, 50ms) var(--curve-easy-ease, ease);
 }
 /*
- * 这三条是**默认值**,不是判决 —— 所以特异性归零(`:where()`)。
+ * 这些是**默认值**,不是判决 —— 所以特异性归零(`:where()`)。
  *
  * 原来写成裸选择器 `button:hover:not(:disabled)`,特异性 (0,2,1),压过了组件自己的
  * 单类 hover(比如 CSS Module 的 `.play:hover`,(0,2,0))。后果是一颗深色实心的
@@ -38,55 +46,6 @@ button {
 :where(button:hover:not(:disabled)) { background: var(--bg-subtle); border-color: var(--border-strong); }
 :where(button:active:not(:disabled)) { transform: translateY(1px); }
 button:focus-visible { outline: var(--stroke-thin, 1px) solid var(--blue); outline-offset: 2px; }
-
-button.primary {
-  background: var(--text-strong);
-  border-color: var(--text-strong);
-  border-radius: var(--radius-pill);
-  color: var(--bg);
-}
-button.primary:hover:not(:disabled) {
-  background: #353535;
-  border-color: #353535;
-}
-button.primary:active:not(:disabled) {
-  background: var(--text);
-  border-color: var(--text);
-}
-button.primary-ghost {
-  background: var(--bg-subtle);
-  border-color: transparent;
-  color: var(--text-strong);
-}
-button.primary-ghost:hover:not(:disabled) { background: var(--bg-muted); }
-button.primary-ghost:active:not(:disabled) { background: var(--border-strong); }
-
-button.ghost {
-  background: transparent;
-  color: var(--text);
-  border-color: transparent;
-}
-button.ghost:hover:not(:disabled) { background: var(--bg-subtle); border-color: transparent; }
-button.ghost:active:not(:disabled) { background: var(--bg-muted); }
-/*
- * Transient success state for ghost buttons. Used by the Media
- * Providers "Refresh providers" button after a successful refresh —
- * the button briefly turns green with a check icon for ~2s then snaps
- * back to its idle treatment, replacing what used to be a permanent
- * success paragraph under the section header. Reusable on any
- * ghost button that wants the same "did it" pulse.
- */
-button.ghost.is-success-flash {
-  border-color: var(--green-border, color-mix(in srgb, #1f9d55 32%, var(--border)));
-  background: var(--green-bg, color-mix(in srgb, #1f9d55 8%, transparent));
-  color: var(--green, #137a3d);
-}
-button.ghost.is-success-flash:hover:not(:disabled) {
-  background: var(--green-bg, color-mix(in srgb, #1f9d55 14%, transparent));
-}
-button.ghost.is-success-flash svg {
-  color: currentColor;
-}
 
 /*
  * Visually-hidden but assistive-tech accessible. We use it to keep
@@ -107,20 +66,6 @@ button.ghost.is-success-flash svg {
   border: 0;
 }
 
-button.subtle {
-  background: var(--bg-subtle);
-  border-color: transparent;
-  color: var(--text-strong);
-}
-button.subtle:hover:not(:disabled) { background: var(--bg-muted); }
-button.subtle:active:not(:disabled) { background: var(--border-strong); }
-
-button.icon-btn {
-  min-width: 36px;
-  height: 36px;
-  padding: 0;
-  border-radius: var(--radius-medium);
-}
 button.is-selected,
 button[aria-pressed="true"] {
   border-color: var(--border-selected);

@@ -1,25 +1,15 @@
+/* Layering only. The shared `<Dialog>` owns the scrim, surface, radius, shadow
+   and focus contract; this help is opened from inside FigmaImportModal (also a
+   `<Dialog>`, 1500), so it must sit one tier above it. */
 .backdrop {
-  position: fixed;
-  inset: 0;
   z-index: 1600;
-  display: grid;
-  place-items: center;
-  padding: 24px;
-  background: var(--scrim-tint);
-  -webkit-backdrop-filter: var(--scrim-backdrop);
-  backdrop-filter: var(--scrim-backdrop);
 }
 
+/* Panel geometry only. */
 .modal {
   width: min(440px, calc(100vw - 32px));
   padding: 22px 24px 24px;
-  border: 1px solid var(--border-strong, var(--border));
-  border-radius: var(--radius-lg);
-  background: var(--bg-panel);
   color: var(--text);
-  box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.05),
-    0 24px 80px -36px rgba(0, 0, 0, 0.45);
 }
 
 .head {
@@ -34,27 +24,6 @@
   color: var(--text-strong);
   font-size: 16px;
   font-weight: 600;
-}
-
-.close {
-  appearance: none;
-  width: 28px;
-  height: 28px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 0;
-  border-radius: var(--radius);
-  background: transparent;
-  color: var(--text-muted);
-  cursor: pointer;
-}
-
-.close:hover,
-.close:focus-visible {
-  outline: none;
-  background: var(--bg-subtle);
-  color: var(--text);
 }
 
 .body {

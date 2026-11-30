@@ -33,7 +33,7 @@ describe('restored comment appearance', () => {
     expect(declarations('.comment-side-item.selected')).toMatchObject({ background: '#EDEDED' });
     expect(declarations('.comment-side-item.active')).toMatchObject({ background: '#EDEDED', 'box-shadow': 'none' });
     expect(declarations('.comment-side-check.checked')).toMatchObject({ background: '#202020' });
-    expect(declarations('.comment-side-selectbar .primary')).toMatchObject({ background: '#202020', height: '28px' });
+    expect(declarations('.comment-side-selectbar button:not(:first-of-type)')).toMatchObject({ background: '#202020', height: '28px' });
   });
 
   it('restyles pins without adding a different tooltip trigger or changing long-comment disclosure', () => {

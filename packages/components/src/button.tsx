@@ -12,20 +12,27 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   size?: ButtonSize;
 }
 
+/*
+ * Variant/size chrome lives in `button.module.css` ONLY. The old second class
+ * (`primary` / `ghost` / `icon-btn`, …) was compatibility scaffolding for
+ * pre-`Button` markup, and made every variant answer to two stylesheets: the
+ * global legacy block in `packages/components/src/styles.css` and this module.
+ * Raw markup that still writes those classes keeps working off that global
+ * block; `Button` itself never emits them again.
+ */
 const variantClassNames: Record<ButtonVariant, string | undefined> = {
   default: undefined,
-  primary: joinClassNames(styles.primary, 'primary'),
-  'primary-ghost': joinClassNames(styles.primaryGhost, 'primary-ghost'),
-  ghost: joinClassNames(styles.ghost, 'ghost'),
-  subtle: joinClassNames(styles.subtle, 'subtle'),
+  primary: styles.primary,
+  'primary-ghost': styles.primaryGhost,
+  ghost: styles.ghost,
+  subtle: styles.subtle,
   // chat 设计稿的 .btn.mod-secondary:白底细描边,hover 只加深描边与字色。
-  // 不挂旧的全局兼容类 —— 新变体不再扩散裸 primitive 类名。
   secondary: styles.secondary,
 };
 
 const sizeClassNames: Record<ButtonSize, string | undefined> = {
   default: undefined,
-  icon: joinClassNames(styles.icon, 'icon-btn'),
+  icon: styles.icon,
   // chat 设计稿的 .btn.mod-sm:26px 高、12px/600、胶囊角。设计稿里 chat 面板
   // 全部 28 个按钮都是这一档,没有一个用默认尺寸。
   sm: styles.sm,

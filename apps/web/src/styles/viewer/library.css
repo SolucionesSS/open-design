@@ -1481,8 +1481,7 @@
   padding-right: 2px;
 }
 
-.memory-action-modal button.primary,
-.memory-action-modal button.ghost {
+.memory-action-modal button:not(.memory-action-modal-close) {
   align-items: center;
   justify-content: center;
   text-align: center;

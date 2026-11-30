@@ -38,8 +38,7 @@
   -webkit-backdrop-filter: var(--material-thin-backdrop);
   backdrop-filter: var(--material-thin-backdrop);
 }
-.ds-setup-topbar .primary,
-.ds-setup-topbar .ghost,
+.ds-setup-topbar button,
 .ds-setup-actions button,
 .ds-warning-card,
 .ds-section-actions button,
@@ -78,21 +77,21 @@
   color: var(--text-strong);
   transform: translateY(-1px);
 }
-.ds-setup-actions .primary {
+.ds-setup-actions button:not(:first-of-type) {
   border-color: var(--accent);
   background: var(--accent);
   color: var(--accent-contrast, #fff);
 }
-.ds-setup-actions .primary:disabled,
+.ds-setup-actions button:not(:first-of-type):disabled,
 .ds-resource-inline button:disabled {
   cursor: default;
   opacity: 0.58;
   transform: none;
 }
-.ds-setup-topbar .primary {
+.ds-setup-topbar > button {
   justify-self: end;
 }
-.ds-setup-topbar .ghost {
+.ds-setup-topbar-left > button {
   justify-self: start;
 }
 .ds-setup-topbar-left {

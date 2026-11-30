@@ -1853,11 +1853,12 @@ legend.qf-color-legend {
 /* 稿子 `.btn.mod-ghost { color: var(--text-muted) }` + `.cbody > .foot .btn.mod-ghost:hover
    { background: none; color: var(--text-strong) }` —— 我们共用的 ghost 底子是 `--text`,
    在这张卡里要按稿子降一档。 */
-/* 底栏里所有 ghost 档都按稿子降一档(「随机」那颗套在自己的行里,不是直接子元素) */
-.question-form-foot button.ghost {
+/* 底栏里除主操作外的按钮都按稿子降一档(「随机」那颗套在自己的行里,不是直接子元素)。
+   No depende de la clase global legacy `ghost`: Button ya solo emite su módulo. */
+.question-form-foot button:not(.qf-primary-action) {
   color: var(--text-muted);
 }
-.question-form-foot button.ghost:hover:not(:disabled) {
+.question-form-foot button:not(.qf-primary-action):hover:not(:disabled) {
   background: none;
   color: var(--text-strong);
 }
@@ -1874,11 +1875,11 @@ legend.qf-color-legend {
    外加提交在飞时 `FormBlock` 自己的 `submitting`。所以表单流式落地时是这样、
    点完提交按钮之后又是这样,跑完才变回一行字 —— 用户两次指认的就是这个来回变形。
 
-   只写 `background`:禁用的**颜色**照旧由上面那条 `.question-form-foot button.ghost`
+   只写 `background`:禁用的**颜色**照旧由上面那条 `.question-form-foot button:not(.qf-primary-action)`
    决定(它 (0,2,1) 压过 `.button:disabled` 的 (0,2,0)),所以两态连字色都一致;
    「你现在动不了」由同一行那颗实心的「下一步」照稿子铺灰来说,不必每颗都说一遍。
    特异性 (0,3,1) 压过共享原语的 (0,2,0)。 */
-.question-form-foot button.ghost:disabled {
+.question-form-foot button:not(.qf-primary-action):disabled {
   background: none;
 }
 .qf-foot-gap {

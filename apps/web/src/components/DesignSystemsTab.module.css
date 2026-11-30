@@ -649,15 +649,10 @@
   color: var(--text-muted);
 }
 
-/* Small inline "Default" badge shown on the list row + detail header. */
+/* Small inline "Default" badge shown on the list row + detail header.
+   Visual base (padding/radius/tone) comes from <Chip tone="accent">. */
 .badgeDefault {
   flex: 0 0 auto;
-  padding: 1px 7px;
-  border-radius: var(--radius-pill);
-  background: var(--accent-tint);
-  color: var(--accent);
-  font-size: 12px;
-  font-weight: 600;
   letter-spacing: 0.02em;
   text-transform: uppercase;
 }
@@ -1511,25 +1506,6 @@
   color: var(--text-faint);
 }
 
-.statusBadge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 2px 9px;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--border);
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-muted);
-  background: var(--bg-subtle);
-}
-
-.statusBadgePublished {
-  border-color: color-mix(in srgb, var(--green, #3d7a4f) 30%, transparent);
-  color: var(--green, #3d7a4f);
-  background: color-mix(in srgb, var(--green, #3d7a4f) 8%, transparent);
-}
-
 /* Summary text */
 .summary {
   margin: 0;
@@ -1762,16 +1738,8 @@
   color: var(--text-muted);
 }
 
+/* Visual base comes from <Chip>; only the casing treatment is local. */
 .comingSoonBadge {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px 11px;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--border);
-  background: var(--bg-subtle);
-  color: var(--text-muted);
-  font-size: 12px;
-  font-weight: 600;
   letter-spacing: 0.02em;
   text-transform: uppercase;
 }

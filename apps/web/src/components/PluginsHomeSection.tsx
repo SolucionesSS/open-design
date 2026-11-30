@@ -14,7 +14,7 @@
 // override live in `./plugins-home/usePluginFacets.ts`. This file
 // owns layout only.
 
-import { Button, Input } from '@open-design/components';
+import { Button, Chip, EmptyState, Input } from '@open-design/components';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type {
   InstalledPluginRecord,
@@ -185,11 +185,9 @@ export function PluginsHomeSection({
       </header>
 
       {loading ? (
-        <div className="plugins-home__empty">{t('pluginsHome.loadingCatalog')}</div>
+        <EmptyState>{t('pluginsHome.loadingCatalog')}</EmptyState>
       ) : visiblePlugins.length === 0 ? (
-        <div className="plugins-home__empty">
-          {emptyMessage ?? t('pluginsHome.emptyCatalog')}
-        </div>
+        <EmptyState>{emptyMessage ?? t('pluginsHome.emptyCatalog')}</EmptyState>
       ) : (
         <>
           <div
@@ -228,7 +226,7 @@ export function PluginsHomeSection({
           </div>
 
           {filtered.length === 0 ? (
-            <div className="plugins-home__empty plugins-home__empty--filtered">
+            <EmptyState variant="card">
               {t('pluginsHome.emptyFiltered')}{' '}
               <button
                 type="button"
@@ -237,7 +235,7 @@ export function PluginsHomeSection({
               >
                 {t('pluginsHome.clearFilters')}
               </button>
-            </div>
+            </EmptyState>
           ) : (
             <div
               className={`plugins-home__grid${cardLayout === 'gallery' ? ' plugins-home__grid--gallery' : ''}`}
@@ -339,23 +337,18 @@ function CategoryRow({
         aria-label={t('pluginsHome.categoryFilterAria')}
       >
         {showSaved ? (
-          <button
-            type="button"
-            className={[
-              'plugins-home__chip',
-              'plugins-home__chip--saved',
-              savedActive ? 'is-active' : '',
-            ]
-              .filter(Boolean)
-              .join(' ')}
+          <Chip
+            as="button"
+            tone="accent"
+            active={savedActive}
+            count={savedCount}
             onClick={onToggleSaved}
             aria-pressed={savedActive}
             data-testid="plugins-home-chip-saved"
           >
             <Icon name="star" size={14} />
             <span>{t('pluginsHome.featured')}</span>
-            <span className="plugins-home__chip-count">{savedCount}</span>
-          </button>
+          </Chip>
         ) : null}
         {showAll ? (
           <CategoryPill
@@ -444,30 +437,24 @@ interface CategoryPillProps {
 function CategoryPill({ slug, label, count, active, variant, testId, onPick }: CategoryPillProps) {
   const t = useT();
   const displayLabel = slug ? pluginFacetLabel(slug, label, t) : label;
+  // "All" pills mirror the catalog total, so they never take the zero-count
+  // empty treatment even when an unrelated category happens to be empty.
+  const empty = !variant && count === 0;
   return (
-    <button
-      type="button"
+    <Chip
+      as="button"
       role="tab"
       aria-selected={active}
-      className={[
-        'plugins-home__pill',
-        active ? 'is-active' : '',
-        variant === 'all' ? 'plugins-home__pill--all' : '',
-        variant === 'sub-all' ? 'plugins-home__pill--sub-all' : '',
-      ]
-        .filter(Boolean)
-        .join(' ')}
+      active={active}
+      tone={variant === 'all' ? 'accent' : 'neutral'}
+      count={count}
+      className="plugins-home__pill"
       onClick={() => onPick(slug)}
-      // Planned child buckets stay visible even before the catalog
-      // has examples for each scene. The `data-empty` flag gives
-      // those zero-count buckets a lighter treatment without adding
-      // placeholder cards to the starter grid.
-      data-empty={count === 0 ? 'true' : 'false'}
+      data-empty={empty ? 'true' : 'false'}
       data-testid={testId ?? `plugins-home-pill-category-${slug ?? 'all'}`}
     >
-      <span>{displayLabel}</span>
-      <span className="plugins-home__pill-count">{count}</span>
-    </button>
+      {displayLabel}
+    </Chip>
   );
 }
 

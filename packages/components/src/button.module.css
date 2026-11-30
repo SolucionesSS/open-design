@@ -66,8 +66,10 @@
 }
 
 .primary:hover:not(:disabled) {
-  background: #353535;
-  border-color: #353535;
+  /* `--selected` is the neutral deep-ink token — same value in light and dark,
+     which is what the literal that used to live here effectively shipped. */
+  background: var(--selected);
+  border-color: var(--selected);
 }
 
 .primary:active:not(:disabled) {

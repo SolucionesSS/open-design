@@ -418,7 +418,7 @@
   gap: 2px;
   flex-shrink: 0;
 }
-.mcp-row-actions .icon-btn {
+.mcp-row-actions button {
   width: 22px;
   height: 22px;
   padding: 0;
@@ -432,7 +432,7 @@
   font-size: 12px;
   cursor: pointer;
 }
-.mcp-row-actions .icon-btn:hover {
+.mcp-row-actions button:hover {
   background: var(--bg-subtle);
   border-color: var(--border);
   color: var(--text);

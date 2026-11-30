@@ -154,22 +154,6 @@
   font-weight: 600;
   white-space: nowrap;
 }
-.connector-drawer-count {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 20px;
-  height: 18px;
-  padding: 0 6px;
-  border-radius: var(--radius-pill);
-  background: var(--bg-subtle);
-  border: 1px solid var(--border);
-  color: var(--text-muted);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0;
-  text-transform: none;
-}
 .connector-drawer-description {
   margin: 0;
   color: var(--text);
@@ -253,19 +237,12 @@
   color: var(--text);
   line-height: 1.35;
 }
+/* Layout/tone base comes from <Chip>; keep only the semantic casing hook and
+   the safety-side recoloring. */
 .connector-drawer-tool-badge {
-  display: inline-flex;
-  align-items: center;
   flex: 0 0 auto;
-  padding: 1px 6px;
-  border-radius: var(--radius-pill);
-  font-size: 12px;
-  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  background: var(--bg-subtle);
-  border: 1px solid var(--border);
-  color: var(--text-muted);
 }
 .connector-drawer-tool-badge.side-read {
   background: color-mix(in srgb, var(--green) 10%, transparent);

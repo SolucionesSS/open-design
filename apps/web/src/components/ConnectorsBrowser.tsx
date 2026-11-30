@@ -8,7 +8,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type SyntheticEvent,
 } from 'react';
-import { VisuallyHidden } from '@open-design/components';
+import { Chip, VisuallyHidden } from '@open-design/components';
 import type { ConnectorConnectResponse, ConnectorDetail, ConnectorStatusResponse } from '@open-design/contracts';
 import { useT } from '../i18n';
 import type { Dict } from '../i18n/types';
@@ -1238,9 +1238,9 @@ function ConnectorCard({
             </button>
           ) : null}
           {connector.status === 'error' || connector.status === 'disabled' ? (
-            <span className={`connector-status-pill status-${connector.status}`}>
+            <Chip className={`connector-status-pill status-${connector.status}`}>
               {statusLabel(connector.status, t)}
-            </span>
+            </Chip>
           ) : null}
         </div>
       </div>
@@ -1389,10 +1389,10 @@ function ConnectorDetailDrawer({
             </div>
             <h2 id="connector-drawer-title">{connector.name}</h2>
             <div className="connector-drawer-status">
-              <span className={`connector-status-pill status-${statusTone}`}>
+              <Chip className={`connector-status-pill status-${statusTone}`}>
                 <span className="connector-status-dot" aria-hidden />
                 {isAuthorizationPending ? t('connectors.authorizationPending') : statusLabel(connector.status, t)}
-              </span>
+              </Chip>
               {showToolsBadge ? (
                 <span className="connector-drawer-tool-count-chip" title={toolsBadgeLabel}>
                   <span>{toolsBadgeLabel}</span>
@@ -1492,7 +1492,7 @@ function ConnectorDetailDrawer({
 
           <section className="connector-drawer-section">
             <h3 className="connector-drawer-section-title">
-              {t('connectors.toolsSection')} <span className="connector-drawer-count">{toolCount}</span>
+              {t('connectors.toolsSection')} <Chip>{toolCount}</Chip>
             </h3>
             {isLoadingTools ? (
               <p className="connector-drawer-empty"><Icon name="spinner" size={14} /> {t('connectors.toolsLoading')}</p>
@@ -1507,12 +1507,12 @@ function ConnectorDetailDrawer({
                     <li key={tool.name} className="connector-drawer-tool">
                       <div className="connector-drawer-tool-head">
                         <span className="connector-drawer-tool-title">{tool.title || tool.name}</span>
-                        <span
+                        <Chip
                           className={`connector-drawer-tool-badge side-${tool.safety.sideEffect}`}
                           title={tool.safety.reason}
                         >
                           {tool.safety.sideEffect}
-                        </span>
+                        </Chip>
                       </div>
                       {tool.description ? (
                         <p className="connector-drawer-tool-desc">{tool.description}</p>

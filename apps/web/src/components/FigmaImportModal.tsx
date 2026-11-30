@@ -11,12 +11,9 @@
 // menu entry label is i18n-keyed.
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { motion } from 'motion/react';
 import type { FigmaImportResult, WorkspaceCollabContext } from '@open-design/contracts';
-import { Button } from '@open-design/components';
+import { Button, Dialog } from '@open-design/components';
 import { Icon } from './Icon';
-import { modalOverlay, modalContent } from '../motion';
 import { importProjectFigma } from '../providers/registry';
 import styles from './FigmaImportModal.module.css';
 
@@ -57,13 +54,19 @@ export function FigmaImportModal({
   const [result, setResult] = useState<FigmaImportResult | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
+  // A near-miss drop must never make the browser navigate to (open) the dropped
+  // .fig and lose the dialog. The shared <Dialog> owns the backdrop element, so
+  // the swallow lives on the document while this modal is open; drops on the
+  // panel still reach the dropzone below.
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && status !== 'importing') onClose();
+    const swallow = (e: DragEvent) => e.preventDefault();
+    document.addEventListener('dragover', swallow);
+    document.addEventListener('drop', swallow);
+    return () => {
+      document.removeEventListener('dragover', swallow);
+      document.removeEventListener('drop', swallow);
     };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [onClose, status]);
+  }, []);
 
   const pickFile = useCallback((files: File[]) => {
     if (files.length === 0) return;
@@ -117,161 +120,132 @@ export function FigmaImportModal({
   const importing = status === 'importing';
 
   const modal = (
-    <motion.div
-      className={styles.backdrop}
-      onClick={() => (importing ? undefined : onClose())}
-      // Swallow drag/drop on the backdrop so a near-miss never makes the
-      // browser navigate to (open) the dropped .fig and lose the dialog.
-      onDragOver={(e) => e.preventDefault()}
-      onDrop={(e) => e.preventDefault()}
-      variants={modalOverlay}
-      initial="hidden"
-      animate="visible"
-      exit="exit"
-      role="presentation"
+    <Dialog
+      className={styles.modal}
+      layout="sectioned"
+      ariaLabel="Import from Figma"
+      onClose={onClose}
+      closeOnBackdrop={!importing}
+      closeOnEscape={!importing}
+      inertBackground
     >
-      <motion.div
-        className={styles.modal}
-        onClick={(e) => e.stopPropagation()}
-        // The whole dialog is a drop target (not just the inner dashed zone),
-        // so dropping a .fig anywhere in the modal captures it.
-        onDragOver={(e) => {
-          e.preventDefault();
-          if (status !== 'done') setDragOver(true);
-        }}
-        onDragLeave={() => setDragOver(false)}
-        onDrop={(e) => {
-          e.preventDefault();
-          setDragOver(false);
-          if (status !== 'done') pickFile(Array.from(e.dataTransfer.files ?? []));
-        }}
-        variants={modalContent}
-        initial="hidden"
-        animate="visible"
-        exit="exit"
-        role="dialog"
-        aria-modal="true"
-        aria-label="Import from Figma"
-      >
-        <header className={styles.head}>
-          <span className={styles.headTitle}>
-            <Icon name="import" size={16} /> Import from Figma
-          </span>
-          <button type="button" className={styles.closeBtn} onClick={onClose} aria-label="Close" disabled={importing}>
-            <Icon name="close" size={18} />
-          </button>
-        </header>
+      <header className={styles.head}>
+        <span className={styles.headTitle}>
+          <Icon name="import" size={16} /> Import from Figma
+        </span>
+        <button type="button" className={styles.closeBtn} onClick={onClose} aria-label="Close" disabled={importing}>
+          <Icon name="close" size={18} />
+        </button>
+      </header>
 
-        {status === 'done' && result ? (
-          <FigmaImportSummary result={result} />
-        ) : (
-          <>
-            {onFigmaUrl ? (
-              <div className={styles.tabs} role="tablist">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={mode === 'file'}
-                  className={styles.tab}
-                  data-active={mode === 'file'}
-                  onClick={() => setMode('file')}
-                >
-                  Upload .fig
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={mode === 'url'}
-                  className={styles.tab}
-                  data-active={mode === 'url'}
-                  onClick={() => setMode('url')}
-                >
-                  Figma URL
-                </button>
-              </div>
-            ) : null}
-
-            {mode === 'file' ? (
-              <div
-                className={styles.dropzone}
-                data-drag={dragOver ? 'true' : 'false'}
-                onDragEnter={(e) => { e.preventDefault(); setDragOver(true); }}
-                onDragOver={(e) => e.preventDefault()}
-                onDragLeave={(e) => { e.preventDefault(); setDragOver(false); }}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  setDragOver(false);
-                  pickFile(Array.from(e.dataTransfer.files ?? []));
-                }}
-                onClick={() => inputRef.current?.click()}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); inputRef.current?.click(); }
-                }}
+      {status === 'done' && result ? (
+        <FigmaImportSummary result={result} />
+      ) : (
+        <>
+          {onFigmaUrl ? (
+            <div className={styles.tabs} role="tablist">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === 'file'}
+                className={styles.tab}
+                data-active={mode === 'file'}
+                onClick={() => setMode('file')}
               >
-                <Icon name={file ? 'check' : 'upload'} size={26} className={styles.dropIcon} />
-                <p className={styles.dropTitle}>
-                  {file ? file.name : (<>Drop a <code>.fig</code> here, or <span className={styles.dropLink}>browse</span></>)}
-                </p>
-                <p className={styles.dropHint}>
-                  Decoded on your machine — tokens, components &amp; assets. No Figma account.
-                </p>
-                <input
-                  ref={inputRef}
-                  type="file"
-                  accept=".fig"
-                  className={styles.fileInput}
-                  onChange={(e) => {
-                    pickFile(Array.from(e.target.files ?? []));
-                    e.target.value = '';
-                  }}
-                />
-              </div>
+                Upload .fig
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === 'url'}
+                className={styles.tab}
+                data-active={mode === 'url'}
+                onClick={() => setMode('url')}
+              >
+                Figma URL
+              </button>
+            </div>
+          ) : null}
+
+          {mode === 'file' ? (
+            <div
+              className={styles.dropzone}
+              data-drag={dragOver ? 'true' : 'false'}
+              onDragEnter={(e) => { e.preventDefault(); setDragOver(true); }}
+              onDragOver={(e) => e.preventDefault()}
+              onDragLeave={(e) => { e.preventDefault(); setDragOver(false); }}
+              onDrop={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setDragOver(false);
+                pickFile(Array.from(e.dataTransfer.files ?? []));
+              }}
+              onClick={() => inputRef.current?.click()}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); inputRef.current?.click(); }
+              }}
+            >
+              <Icon name={file ? 'check' : 'upload'} size={26} className={styles.dropIcon} />
+              <p className={styles.dropTitle}>
+                {file ? file.name : (<>Drop a <code>.fig</code> here, or <span className={styles.dropLink}>browse</span></>)}
+              </p>
+              <p className={styles.dropHint}>
+                Decoded on your machine — tokens, components &amp; assets. No Figma account.
+              </p>
+              <input
+                ref={inputRef}
+                type="file"
+                accept=".fig"
+                className={styles.fileInput}
+                onChange={(e) => {
+                  pickFile(Array.from(e.target.files ?? []));
+                  e.target.value = '';
+                }}
+              />
+            </div>
+          ) : (
+            <div className={styles.urlPane}>
+              <input
+                type="url"
+                className={styles.urlInput}
+                placeholder="https://figma.com/design/…"
+                value={url}
+                onChange={(e) => { setUrl(e.target.value); setError(null); }}
+              />
+              <p className={styles.dropHint}>
+                Runs through the Figma connector (OAuth) and the migration flow.
+              </p>
+            </div>
+          )}
+
+          <textarea
+            className={styles.notes}
+            placeholder="Optional: notes for the build (e.g. 'make it a marketing landing page')"
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            rows={2}
+          />
+
+          {error ? <p className={styles.error}>{error}</p> : null}
+
+          <footer className={styles.foot}>
+            <Button variant="ghost" onClick={onClose} disabled={importing}>Cancel</Button>
+            {mode === 'file' ? (
+              <Button onClick={() => void runImport()} disabled={!file || importing}>
+                {importing ? (<><Icon name="spinner" size={14} className={styles.spin} /> Decoding…</>) : 'Import & build'}
+              </Button>
             ) : (
-              <div className={styles.urlPane}>
-                <input
-                  type="url"
-                  className={styles.urlInput}
-                  placeholder="https://figma.com/design/…"
-                  value={url}
-                  onChange={(e) => { setUrl(e.target.value); setError(null); }}
-                />
-                <p className={styles.dropHint}>
-                  Runs through the Figma connector (OAuth) and the migration flow.
-                </p>
-              </div>
+              <Button onClick={submitUrl} disabled={!url.trim()}>Import & build</Button>
             )}
-
-            <textarea
-              className={styles.notes}
-              placeholder="Optional: notes for the build (e.g. 'make it a marketing landing page')"
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              rows={2}
-            />
-
-            {error ? <p className={styles.error}>{error}</p> : null}
-
-            <footer className={styles.foot}>
-              <Button variant="ghost" onClick={onClose} disabled={importing}>Cancel</Button>
-              {mode === 'file' ? (
-                <Button onClick={() => void runImport()} disabled={!file || importing}>
-                  {importing ? (<><Icon name="spinner" size={14} className={styles.spin} /> Decoding…</>) : 'Import & build'}
-                </Button>
-              ) : (
-                <Button onClick={submitUrl} disabled={!url.trim()}>Import & build</Button>
-              )}
-            </footer>
-          </>
-        )}
-      </motion.div>
-    </motion.div>
+          </footer>
+        </>
+      )}
+    </Dialog>
   );
 
-  if (typeof document === 'undefined') return modal;
-  return createPortal(modal, document.body);
+  return modal;
 }
 
 function FigmaImportSummary({ result }: { result: FigmaImportResult }) {

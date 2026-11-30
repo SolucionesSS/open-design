@@ -1,0 +1,71 @@
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  /* Reset the global `button` height/padding so a chip rendered as a button
+     is sized by its own content, not by the app-wide 36px control box. */
+  height: auto;
+  padding: 2px 8px;
+  border: var(--stroke-thin, 1px) solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.sm {
+  font-size: 11px;
+}
+
+.button {
+  appearance: none;
+  cursor: pointer;
+  transition:
+    border-color var(--duration-faster, 100ms) var(--curve-easy-ease, ease),
+    background-color var(--duration-faster, 100ms) var(--curve-easy-ease, ease),
+    color var(--duration-faster, 100ms) var(--curve-easy-ease, ease);
+}
+
+.button:hover {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.button:focus-visible {
+  outline: var(--stroke-thin, 1px) solid var(--blue);
+  outline-offset: 2px;
+}
+
+.accent {
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+  background: var(--accent-tint);
+  color: var(--accent);
+}
+
+.success {
+  border-color: color-mix(in srgb, var(--green, #3d7a4f) 30%, transparent);
+  background: color-mix(in srgb, var(--green, #3d7a4f) 8%, transparent);
+  color: var(--green, #3d7a4f);
+}
+
+.active {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.count {
+  font-size: 12px;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.active .count {
+  color: #fff;
+  opacity: 0.85;
+}

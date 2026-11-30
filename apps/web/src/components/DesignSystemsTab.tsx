@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { coalescedGet, evictCoalescedGet } from '../lib/coalesced-get';
-import { Button, VisuallyHidden } from '@open-design/components';
+import { Button, Chip, VisuallyHidden } from '@open-design/components';
 import { useAnalytics } from '../analytics/provider';
 import {
   trackDesignSystemsTemplateCardClick,
@@ -1442,7 +1442,11 @@ function SystemRow({
       <span className={styles.itemMeta}>
         <span className={styles.itemNameRow}>
           <span className={styles.itemName}>{system.title}</span>
-          {isDefault ? <span className={styles.badgeDefault}>{t('dsManager.badgeDefault')}</span> : null}
+          {isDefault ? (
+            <Chip tone="accent" className={styles.badgeDefault}>
+              {t('dsManager.badgeDefault')}
+            </Chip>
+          ) : null}
         </span>
         <span className={styles.itemSub}>{subtitle}</span>
       </span>
@@ -1669,7 +1673,9 @@ function DesignSystemDetail({
   }
 
   const badgeSlot = isDefault ? (
-    <span className={styles.badgeDefault}>{t('dsManager.badgeDefault')}</span>
+    <Chip tone="accent" className={styles.badgeDefault}>
+      {t('dsManager.badgeDefault')}
+    </Chip>
   ) : null;
 
   // Keep only the two primary actions on the bar — "Edit with agent" and the
@@ -1891,7 +1897,7 @@ function ComingSoon({
 }) {
   return (
     <div className={styles.previewEmpty}>
-      <span className={styles.comingSoonBadge}>{comingSoonLabel}</span>
+      <Chip className={styles.comingSoonBadge}>{comingSoonLabel}</Chip>
       <p className={styles.previewEmptyTitle}>{title}</p>
       <p className={styles.previewEmptyText}>{body}</p>
     </div>

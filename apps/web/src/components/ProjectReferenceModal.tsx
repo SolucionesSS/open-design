@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { createPortal } from 'react-dom';
 import type { Project } from '../types';
 import { useI18n } from '../i18n';
 import { getProjectDetail, listProjects } from '../state/projects';
 import type { WorkspaceCollabContext } from '@open-design/contracts';
+import { Dialog } from '@open-design/components';
 import { dirExists } from '../providers/registry';
 import { workspaceIdentityCacheKey } from '../collab/workspace-identity';
 import { Icon } from './Icon';
@@ -108,14 +108,6 @@ export function ProjectReferenceModal({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentProjectId, loadFailedMessage, workspaceIdentity]);
 
-  useEffect(() => {
-    function onKey(event: KeyboardEvent) {
-      if (event.key === 'Escape' && !pending) onClose();
-    }
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [onClose, pending]);
-
   const visibleProjects = useMemo(() => {
     if (!projects) return [];
     const needle = query.trim().toLowerCase();
@@ -172,13 +164,16 @@ export function ProjectReferenceModal({
     ));
   }
 
-  if (typeof document === 'undefined') return null;
-
-  return createPortal(
-    <div className={styles.backdrop} role="presentation" onMouseDown={(event) => {
-      if (event.target === event.currentTarget && !pending) onClose();
-    }}>
-      <div className={styles.modal} role="dialog" aria-modal="true" aria-labelledby="project-reference-title">
+  return (
+    <Dialog
+      ariaLabelledBy="project-reference-title"
+      className={styles.modal}
+      closeOnBackdrop={!pending}
+      closeOnEscape={!pending}
+      inertBackground
+      layout="sectioned"
+      onClose={onClose}
+    >
         <header className={styles.head}>
           <h2 id="project-reference-title" className={styles.title}>
             {t('chat.referenceProject.title')}
@@ -268,8 +263,6 @@ export function ProjectReferenceModal({
             {pending ? t('common.loading') : t('chat.referenceProject.confirm')}
           </button>
         </footer>
-      </div>
-    </div>,
-    document.body,
+    </Dialog>
   );
 }

@@ -1,12 +1,12 @@
+/* Panel geometry only. The shared `<Dialog>` owns the scrim, surface, shadow
+   and focus + inert contract; the radius + clip stay so the internal scroller
+   keeps its rounded corners. */
 .panel {
   display: flex;
   flex-direction: column;
   width: min(760px, 92vw);
   max-height: min(680px, 86vh);
-  background: var(--bg-elevated);
-  border: 1px solid var(--border);
   border-radius: 14px;
-  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18);
   overflow: hidden;
 }
 
@@ -31,29 +31,6 @@
   font-weight: 600;
 }
 
-.close {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border: none;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--text-muted);
-  cursor: pointer;
-  transition: background 0.14s cubic-bezier(0.23, 1, 0.32, 1);
-}
-
-.close:hover {
-  background: var(--bg-subtle);
-}
-
-.close:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
 .toolbar {
   display: flex;
   flex-direction: column;
@@ -65,28 +42,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-}
-
-.chip {
-  padding: 4px 10px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--bg-panel);
-  color: var(--text-muted);
-  font-size: 12px;
-  line-height: 1.4;
-  cursor: pointer;
-  transition: all 0.14s cubic-bezier(0.23, 1, 0.32, 1);
-}
-
-.chip:hover {
-  background: var(--bg-subtle);
-}
-
-.chipActive {
-  background: var(--text);
-  border-color: var(--text);
-  color: #fff;
 }
 
 .body {

@@ -19,12 +19,9 @@
 // Copy is intentionally inline (not yet i18n-keyed), matching LibrarySection.
 
 import { type CSSProperties, useCallback, useEffect, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { motion } from 'motion/react';
 import type { LibraryAsset } from '@open-design/contracts';
-import { Button } from '@open-design/components';
+import { Button, Dialog } from '@open-design/components';
 import { libraryAssetElementUrl, libraryAssetFigmaUrl, libraryAssetRawUrl } from '../providers/registry';
-import { modalOverlay, modalContent } from '../motion';
 import {
   KindIcon,
   SOURCE_LABELS,
@@ -289,18 +286,17 @@ export function LibraryPreviewModal({
   const hasFigmaCapture =
     asset.kind === 'html' && Boolean((asset.metadata as { figmaCapture?: unknown } | undefined)?.figmaCapture);
 
+  // Escape belongs to the shared <Dialog>; this modal only adds the prev/next
+  // arrows the other dialogs do not have.
   const handleKey = useCallback(
     (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        onClose();
-      } else if (e.key === 'ArrowLeft' && hasPrev) {
+      if (e.key === 'ArrowLeft' && hasPrev) {
         onPrev();
       } else if (e.key === 'ArrowRight' && hasNext) {
         onNext();
       }
     },
-    [onClose, onPrev, onNext, hasPrev, hasNext],
+    [onPrev, onNext, hasPrev, hasNext],
   );
 
   useEffect(() => {
@@ -309,114 +305,100 @@ export function LibraryPreviewModal({
   }, [handleKey]);
 
   const modal = (
-    <motion.div
-      className={styles.backdrop}
-      onClick={onClose}
-      variants={modalOverlay}
-      initial="hidden"
-      animate="visible"
-      exit="exit"
-      role="presentation"
+    <Dialog
+      className={styles.modal}
+      layout="sectioned"
+      ariaLabel={title}
+      onClose={onClose}
+      closeOnEscape
+      inertBackground
     >
-      <motion.div
-        className={styles.modal}
-        onClick={(e) => e.stopPropagation()}
-        variants={modalContent}
-        initial="hidden"
-        animate="visible"
-        exit="exit"
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-      >
-        <header className={styles.head}>
-          <span className={styles.kindBadge} style={{ ['--kind-tint' as string]: kindTint(badgeKind(asset)) }}>
-            <KindIcon kind={badgeKind(asset)} size={13} />
-            {kindLabel(badgeKind(asset))}
-          </span>
-          <span className={styles.headTitle} title={title}>
-            {title}
-          </span>
-          {src ? <span className={styles.headSource}>{SOURCE_LABELS[src]}</span> : null}
-          <button type="button" className={styles.closeBtn} onClick={onClose} aria-label="Close preview">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
-              <path d="M18 6 6 18M6 6l12 12" />
+      <header className={styles.head}>
+        <span className={styles.kindBadge} style={{ ['--kind-tint' as string]: kindTint(badgeKind(asset)) }}>
+          <KindIcon kind={badgeKind(asset)} size={13} />
+          {kindLabel(badgeKind(asset))}
+        </span>
+        <span className={styles.headTitle} title={title}>
+          {title}
+        </span>
+        {src ? <span className={styles.headSource}>{SOURCE_LABELS[src]}</span> : null}
+        <button type="button" className={styles.closeBtn} onClick={onClose} aria-label="Close preview">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </header>
+
+      <div className={styles.stage}>
+        {hasPrev ? (
+          <button type="button" className={`${styles.nav} ${styles.navPrev}`} onClick={onPrev} aria-label="Previous asset">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="m15 18-6-6 6-6" />
             </svg>
           </button>
-        </header>
-
-        <div className={styles.stage}>
-          {hasPrev ? (
-            <button type="button" className={`${styles.nav} ${styles.navPrev}`} onClick={onPrev} aria-label="Previous asset">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                <path d="m15 18-6-6 6-6" />
-              </svg>
-            </button>
-          ) : null}
-          <div className={styles.stageInner} key={asset.id}>
-            <Stage asset={asset} />
-          </div>
-          {hasNext ? (
-            <button type="button" className={`${styles.nav} ${styles.navNext}`} onClick={onNext} aria-label="Next asset">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                <path d="m9 18 6-6-6-6" />
-              </svg>
-            </button>
-          ) : null}
+        ) : null}
+        <div className={styles.stageInner} key={asset.id}>
+          <Stage asset={asset} />
         </div>
+        {hasNext ? (
+          <button type="button" className={`${styles.nav} ${styles.navNext}`} onClick={onNext} aria-label="Next asset">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="m9 18 6-6-6-6" />
+            </svg>
+          </button>
+        ) : null}
+      </div>
 
-        <ElementPanel asset={asset} />
+      <ElementPanel asset={asset} />
 
-        <footer className={styles.foot}>
-          <div className={styles.facts}>
-            {dims ? <span>{dims}</span> : null}
-            {size ? <span>{size}</span> : null}
-            {asset.mime ? <span>{asset.mime}</span> : null}
-            {date ? <span>{date}</span> : null}
-            {asset.tags?.slice(0, 4).map((tag) => (
-              <span key={tag} className={styles.tag}>
-                #{tag}
-              </span>
-            ))}
-          </div>
-          <div className={styles.actions}>
-            {asset.kind === 'html' && onEditAsPage ? (
-              <Button onClick={() => void editAsPage()} disabled={editing}>
-                {editing ? 'Opening…' : 'Edit as page'}
-              </Button>
-            ) : null}
-            {projectId && onOpenProject ? (
-              <Button variant="ghost" onClick={() => onOpenProject(projectId)}>
-                Open project
-              </Button>
-            ) : null}
-            {asset.sourceUrl ? (
-              <a className={styles.linkAction} href={asset.sourceUrl} target="_blank" rel="noreferrer">
-                Source
-              </a>
-            ) : null}
-            {hasFigmaCapture ? (
-              <a
-                className={styles.linkAction}
-                href={libraryAssetFigmaUrl(asset.id)}
-                download
-                title="Download Figma import JSON — rebuild it with the OD Figma Import plugin"
-              >
-                Download Figma JSON
-              </a>
-            ) : null}
-            <a className={styles.linkAction} href={rawUrl} target="_blank" rel="noreferrer" download>
-              Download
+      <footer className={styles.foot}>
+        <div className={styles.facts}>
+          {dims ? <span>{dims}</span> : null}
+          {size ? <span>{size}</span> : null}
+          {asset.mime ? <span>{asset.mime}</span> : null}
+          {date ? <span>{date}</span> : null}
+          {asset.tags?.slice(0, 4).map((tag) => (
+            <span key={tag} className={styles.tag}>
+              #{tag}
+            </span>
+          ))}
+        </div>
+        <div className={styles.actions}>
+          {asset.kind === 'html' && onEditAsPage ? (
+            <Button onClick={() => void editAsPage()} disabled={editing}>
+              {editing ? 'Opening…' : 'Edit as page'}
+            </Button>
+          ) : null}
+          {projectId && onOpenProject ? (
+            <Button variant="ghost" onClick={() => onOpenProject(projectId)}>
+              Open project
+            </Button>
+          ) : null}
+          {asset.sourceUrl ? (
+            <a className={styles.linkAction} href={asset.sourceUrl} target="_blank" rel="noreferrer">
+              Source
             </a>
-            <button type="button" className={styles.removeAction} onClick={() => onDelete(asset.id)}>
-              Remove
-            </button>
-          </div>
-        </footer>
-      </motion.div>
-    </motion.div>
+          ) : null}
+          {hasFigmaCapture ? (
+            <a
+              className={styles.linkAction}
+              href={libraryAssetFigmaUrl(asset.id)}
+              download
+              title="Download Figma import JSON — rebuild it with the OD Figma Import plugin"
+            >
+              Download Figma JSON
+            </a>
+          ) : null}
+          <a className={styles.linkAction} href={rawUrl} target="_blank" rel="noreferrer" download>
+            Download
+          </a>
+          <button type="button" className={styles.removeAction} onClick={() => onDelete(asset.id)}>
+            Remove
+          </button>
+        </div>
+      </footer>
+    </Dialog>
   );
 
-  if (typeof document === 'undefined') return modal;
-  return createPortal(modal, document.body);
+  return modal;
 }

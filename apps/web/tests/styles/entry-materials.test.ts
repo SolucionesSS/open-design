@@ -96,14 +96,7 @@ describe('app scrim material (styles/material.css)', () => {
 
   it('is what every app-owned overlay backdrop reads (no per-component tints left)', () => {
     const overlays = [
-      '../../src/components/BrandPickerModal.module.css',
-      '../../src/components/FigmaHelpModal.module.css',
-      '../../src/components/LibraryPreviewModal.module.css',
-      '../../src/components/LibraryUploadModal.module.css',
       '../../src/components/MessageCenter.module.css',
-      '../../src/components/NewBrandModal.module.css',
-      '../../src/components/ProjectReferenceModal.module.css',
-      '../../src/components/UpdateDialog.module.css',
       '../../src/styles/home/new-project-modal.css',
       '../../src/styles/home/use-everywhere.css',
       '../../src/styles/viewer/library.css',

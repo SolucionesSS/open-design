@@ -1,29 +1,8 @@
-.backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-  background: var(--scrim-tint);
-  -webkit-backdrop-filter: var(--scrim-backdrop);
-  backdrop-filter: var(--scrim-backdrop);
-  animation: backdropIn var(--dur-enter) var(--ease-out);
-}
-
-@keyframes backdropIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
+/* Panel geometry only. The shared `<Dialog>` owns the scrim, surface, radius,
+   shadow, entrance animation and focus + inert contract. */
 .modal {
   width: 100%;
-  max-width: 900px;
+  max-width: min(900px, calc(100vw - 32px));
   /* Stable, spacious dialog: a fixed bounded height regardless of how many
      brand cards exist. The gallery scrolls internally; the header, URL form
      and quick-pick row stay pinned. */
@@ -31,27 +10,9 @@
   display: flex;
   flex-direction: column;
   padding: 24px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--bg-panel);
-  box-shadow: var(--shadow-lg);
-  animation: modalIn var(--dur-enter) var(--ease-out);
-}
-
-@keyframes modalIn {
-  from {
-    opacity: 0;
-    transform: translateY(8px) scale(0.97);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .backdrop,
-  .modal,
   .stage,
   .spinner {
     animation: none;

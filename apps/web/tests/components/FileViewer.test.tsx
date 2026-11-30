@@ -14186,7 +14186,7 @@ describe('FileViewer tweaks toolbar', () => {
     expect(coreRule('.comment-side-item')).toContain('border-radius: 8px;');
     expect(coreRule('.comment-side-time')).toContain('font-size: 10.5px;');
     expect(coreRule('.comment-side-check')).toContain('border: 1px solid #CFCFCF;');
-    expect(coreRule('.comment-side-selectbar .primary')).toContain('background: #202020;');
+    expect(coreRule('.comment-side-selectbar button:not(:first-of-type)')).toContain('background: #202020;');
     expect(shellRule('.comment-float-host')).toContain('width: min(320px, calc(100vw - 32px));');
     expect(shellRule('.comment-float-host')).toContain('border: 1px solid #E6E6E6;');
     expect(shellRule('.comment-float-host')).toContain('box-shadow: none;');

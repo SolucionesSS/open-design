@@ -15,12 +15,9 @@
 // Copy is intentionally inline (not yet i18n-keyed), matching LibrarySection.
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { motion } from 'motion/react';
 import { LIBRARY_UPLOAD_MAX_BYTES, libraryUploadAcceptAttr } from '@open-design/contracts';
-import { Button } from '@open-design/components';
+import { Button, Dialog } from '@open-design/components';
 import { Icon } from './Icon';
-import { modalOverlay, modalContent } from '../motion';
 import { uploadLibraryFile, uploadLibraryText, type LibraryUploadOutcome } from '../providers/registry';
 import styles from './LibraryUploadModal.module.css';
 
@@ -128,15 +125,6 @@ export function LibraryUploadModal({ seedFiles, onClose, onUploaded }: Props) {
     return () => window.removeEventListener('paste', onPaste);
   }, [addFiles, addText]);
 
-  // Owns Escape while open (LibrarySection's own handler stands down).
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [onClose]);
-
   const onPick = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files ?? []);
     if (files.length) addFiles(files);
@@ -155,119 +143,105 @@ export function LibraryUploadModal({ seedFiles, onClose, onUploaded }: Props) {
   const errCount = items.filter((it) => it.status === 'error').length;
 
   const modal = (
-    <motion.div
-      className={styles.backdrop}
-      onClick={onClose}
-      variants={modalOverlay}
-      initial="hidden"
-      animate="visible"
-      exit="exit"
-      role="presentation"
+    <Dialog
+      className={styles.modal}
+      layout="sectioned"
+      ariaLabel="Upload to Library"
+      onClose={onClose}
+      closeOnEscape
+      inertBackground
     >
-      <motion.div
-        className={styles.modal}
-        onClick={(e) => e.stopPropagation()}
-        variants={modalContent}
-        initial="hidden"
-        animate="visible"
-        exit="exit"
-        role="dialog"
-        aria-modal="true"
-        aria-label="Upload to Library"
+      <header className={styles.head}>
+        <span className={styles.headTitle}>Upload to Library</span>
+        <button type="button" className={styles.closeBtn} onClick={onClose} aria-label="Close upload">
+          <Icon name="close" size={18} />
+        </button>
+      </header>
+
+      <div
+        className={styles.dropzone}
+        data-drag={dragOver ? 'true' : 'false'}
+        onDragEnter={(e) => {
+          e.preventDefault();
+          setDragOver(true);
+        }}
+        onDragOver={(e) => e.preventDefault()}
+        onDragLeave={(e) => {
+          e.preventDefault();
+          setDragOver(false);
+        }}
+        onDrop={onDrop}
+        onClick={() => inputRef.current?.click()}
+        role="button"
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            inputRef.current?.click();
+          }
+        }}
       >
-        <header className={styles.head}>
-          <span className={styles.headTitle}>Upload to Library</span>
-          <button type="button" className={styles.closeBtn} onClick={onClose} aria-label="Close upload">
-            <Icon name="close" size={18} />
-          </button>
-        </header>
+        <Icon name="upload" size={26} className={styles.dropIcon} />
+        <p className={styles.dropTitle}>
+          Drag &amp; drop, paste, or <span className={styles.dropLink}>choose files</span>
+        </p>
+        <p className={styles.dropHint}>
+          Images, fonts, text, HTML, and JSON / design data · up to {maxMb} MB each
+        </p>
+        <input
+          ref={inputRef}
+          type="file"
+          multiple
+          accept={libraryUploadAcceptAttr()}
+          className={styles.fileInput}
+          onChange={onPick}
+        />
+      </div>
 
-        <div
-          className={styles.dropzone}
-          data-drag={dragOver ? 'true' : 'false'}
-          onDragEnter={(e) => {
-            e.preventDefault();
-            setDragOver(true);
-          }}
-          onDragOver={(e) => e.preventDefault()}
-          onDragLeave={(e) => {
-            e.preventDefault();
-            setDragOver(false);
-          }}
-          onDrop={onDrop}
-          onClick={() => inputRef.current?.click()}
-          role="button"
-          tabIndex={0}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              inputRef.current?.click();
-            }
-          }}
-        >
-          <Icon name="upload" size={26} className={styles.dropIcon} />
-          <p className={styles.dropTitle}>
-            Drag &amp; drop, paste, or <span className={styles.dropLink}>choose files</span>
-          </p>
-          <p className={styles.dropHint}>
-            Images, fonts, text, HTML, and JSON / design data · up to {maxMb} MB each
-          </p>
-          <input
-            ref={inputRef}
-            type="file"
-            multiple
-            accept={libraryUploadAcceptAttr()}
-            className={styles.fileInput}
-            onChange={onPick}
-          />
-        </div>
+      {items.length > 0 ? (
+        <ul className={styles.list}>
+          {items.map((it) => (
+            <li key={it.id} className={styles.item} data-status={it.status}>
+              <span className={styles.itemIcon} aria-hidden>
+                {it.status === 'uploading' ? (
+                  <Icon name="spinner" size={15} className={styles.spin} />
+                ) : it.status === 'error' ? (
+                  <Icon name="alert-triangle" size={15} />
+                ) : (
+                  <Icon name="check" size={15} />
+                )}
+              </span>
+              <span className={styles.itemName} title={it.name}>
+                {it.name}
+              </span>
+              <span className={styles.itemStatus}>
+                {it.status === 'uploading'
+                  ? 'Uploading…'
+                  : it.status === 'deduped'
+                    ? 'Already in Library'
+                    : it.status === 'done'
+                      ? 'Added'
+                      : (it.message ?? 'Failed')}
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
 
-        {items.length > 0 ? (
-          <ul className={styles.list}>
-            {items.map((it) => (
-              <li key={it.id} className={styles.item} data-status={it.status}>
-                <span className={styles.itemIcon} aria-hidden>
-                  {it.status === 'uploading' ? (
-                    <Icon name="spinner" size={15} className={styles.spin} />
-                  ) : it.status === 'error' ? (
-                    <Icon name="alert-triangle" size={15} />
-                  ) : (
-                    <Icon name="check" size={15} />
-                  )}
-                </span>
-                <span className={styles.itemName} title={it.name}>
-                  {it.name}
-                </span>
-                <span className={styles.itemStatus}>
-                  {it.status === 'uploading'
-                    ? 'Uploading…'
-                    : it.status === 'deduped'
-                      ? 'Already in Library'
-                      : it.status === 'done'
-                        ? 'Added'
-                        : (it.message ?? 'Failed')}
-                </span>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-
-        <footer className={styles.foot}>
-          <span className={styles.summary}>
-            {items.length === 0
-              ? 'Nothing uploaded yet'
-              : pending
-                ? 'Uploading…'
-                : `${okCount} added${errCount ? ` · ${errCount} failed` : ''}`}
-          </span>
-          <Button variant="ghost" onClick={onClose}>
-            Done
-          </Button>
-        </footer>
-      </motion.div>
-    </motion.div>
+      <footer className={styles.foot}>
+        <span className={styles.summary}>
+          {items.length === 0
+            ? 'Nothing uploaded yet'
+            : pending
+              ? 'Uploading…'
+              : `${okCount} added${errCount ? ` · ${errCount} failed` : ''}`}
+        </span>
+        <Button variant="ghost" onClick={onClose}>
+          Done
+        </Button>
+      </footer>
+    </Dialog>
   );
 
-  if (typeof document === 'undefined') return modal;
-  return createPortal(modal, document.body);
+  return modal;
 }

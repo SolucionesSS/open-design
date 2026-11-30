@@ -1,0 +1,64 @@
+/*
+ * IconButton — square, text-free affordance for modal closes and toolbar
+ * actions. The default `md` box is 30px, which folds the three sizes the web
+ * app had grown for the same job (28px help dialog, 30px brand/update dialogs,
+ * 34px library picker) into one value.
+ *
+ * These are single-class selectors so they outrank the element-level `button`
+ * defaults the package stylesheet ships (`styles.css`), without needing
+ * `!important` or a second stylesheet edit.
+ */
+.button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  color: var(--text-muted);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius, 8px);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-faster, 100ms) var(--curve-easy-ease, ease),
+    color var(--duration-faster, 100ms) var(--curve-easy-ease, ease);
+}
+
+.button:hover:not(:disabled) {
+  color: var(--text-strong);
+  background: var(--bg-subtle);
+}
+
+.button:focus-visible {
+  outline: var(--stroke-thin, 1px) solid var(--blue);
+  outline-offset: 2px;
+}
+
+.button:disabled {
+  color: var(--text-faint);
+  background: transparent;
+  cursor: not-allowed;
+}
+
+.md {
+  width: 30px;
+  height: 30px;
+}
+
+/*
+ * `sm` is 26px, matching the height `Button size="sm"` computes (4px + 18px +
+ * 4px) so a small icon button can sit inline with a small text button.
+ */
+.sm {
+  width: 26px;
+  height: 26px;
+}
+
+.danger {
+  color: var(--red);
+}
+
+.danger:hover:not(:disabled) {
+  color: var(--red);
+  background: var(--red-bg);
+}

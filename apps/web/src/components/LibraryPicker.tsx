@@ -8,13 +8,10 @@
 // which copies the bytes into the project AND records a provenance back-link so
 // the registry knows the asset was consumed.
 
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { motion } from 'motion/react';
+import { memo, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { LibraryAsset } from '@open-design/contracts';
-import { Button, Input } from '@open-design/components';
+import { Button, Chip, Dialog, IconButton, Input } from '@open-design/components';
 import { useT } from '../i18n';
-import { modalOverlay, modalContent } from '../motion';
 import { fetchLibraryAssets, libraryAssetRawUrl } from '../providers/registry';
 import {
   KindIcon,
@@ -60,6 +57,7 @@ interface Props {
 
 export function LibraryPicker({ onClose, onConfirm, title, confirmLabel }: Props) {
   const t = useT();
+  const titleId = useId();
   const [assets, setAssets] = useState<LibraryAsset[]>([]);
   const [loading, setLoading] = useState(true);
   const [kind, setKind] = useState<BadgeKind | ''>('');
@@ -83,14 +81,6 @@ export function LibraryPicker({ onClose, onConfirm, title, confirmLabel }: Props
       cancelled = true;
     };
   }, []);
-
-  useEffect(() => {
-    function onKey(ev: KeyboardEvent) {
-      if (ev.key === 'Escape' && !busy) onClose();
-    }
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [busy, onClose]);
 
   useEffect(() => {
     const t = setTimeout(() => setDebouncedSearch(search), 250);
@@ -134,44 +124,25 @@ export function LibraryPicker({ onClose, onConfirm, title, confirmLabel }: Props
 
   const count = selected.size;
 
-  if (typeof document === 'undefined') return null;
-
-  return createPortal(
-    <motion.div
-      className="modal-backdrop"
-      onClick={() => {
-        if (!busy) onClose();
-      }}
-      variants={modalOverlay}
-      initial="hidden"
-      animate="visible"
-      exit="exit"
+  return (
+    <Dialog
+      ariaLabelledBy={titleId}
+      className={styles.panel}
+      closeOnBackdrop={!busy}
+      closeOnEscape={!busy}
+      data-testid="library-picker"
+      inertBackground
+      layout="sectioned"
+      onClose={onClose}
     >
-      <motion.div
-        className={styles.panel}
-        onClick={(e) => e.stopPropagation()}
-        variants={modalContent}
-        initial="hidden"
-        animate="visible"
-        exit="exit"
-        role="dialog"
-        aria-modal="true"
-        data-testid="library-picker"
-      >
         <header className={styles.header}>
           <div className={styles.heading}>
             <Icon name="layers-filled" size={16} />
-            <h2>{title ?? t('libraryPicker.title')}</h2>
+            <h2 id={titleId}>{title ?? t('libraryPicker.title')}</h2>
           </div>
-          <button
-            type="button"
-            className={styles.close}
-            onClick={onClose}
-            disabled={busy}
-            aria-label={t('common.cancel')}
-          >
-            <Icon name="close" size={20} />
-          </button>
+          <IconButton label={t('common.close')} onClick={onClose} disabled={busy}>
+            <Icon name="close" size={16} />
+          </IconButton>
         </header>
 
         <div className={styles.toolbar}>
@@ -183,26 +154,26 @@ export function LibraryPicker({ onClose, onConfirm, title, confirmLabel }: Props
             data-testid="library-picker-search"
           />
           <div className={styles.kinds} role="tablist">
-            <button
-              type="button"
+            <Chip
+              as="button"
               role="tab"
               aria-selected={kind === ''}
-              className={`${styles.chip}${kind === '' ? ` ${styles.chipActive}` : ''}`}
+              active={kind === ''}
               onClick={() => setKind('')}
             >
               {t('libraryPicker.allKinds')}
-            </button>
+            </Chip>
             {KIND_FILTERS.map((k) => (
-              <button
+              <Chip
                 key={k}
-                type="button"
+                as="button"
                 role="tab"
                 aria-selected={kind === k}
-                className={`${styles.chip}${kind === k ? ` ${styles.chipActive}` : ''}`}
+                active={kind === k}
                 onClick={() => setKind((prev) => (prev === k ? '' : k))}
               >
                 {kindLabel(k)}
-              </button>
+              </Chip>
             ))}
           </div>
         </div>
@@ -240,9 +211,7 @@ export function LibraryPicker({ onClose, onConfirm, title, confirmLabel }: Props
             {count > 0 && !busy ? ` (${count})` : ''}
           </Button>
         </footer>
-      </motion.div>
-    </motion.div>,
-    document.body,
+    </Dialog>
   );
 }
 

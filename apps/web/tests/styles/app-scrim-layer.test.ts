@@ -384,14 +384,10 @@ describe('本批 6 处的档位', () => {
   const APP_MODAL_TIER = 1000;
 
   const APP_MODAL_ANCHORS = [
-    'apps/web/src/components/BrandPickerModal.module.css',
-    'apps/web/src/components/FigmaImportModal.module.css',
-    'apps/web/src/components/LibraryPreviewModal.module.css',
-    'apps/web/src/components/LibraryUploadModal.module.css',
-    'apps/web/src/components/NewBrandModal.module.css',
+    'apps/web/src/components/TestCampaignModal.module.css',
   ];
 
-  it(`「应用模态」档确实是 ${APP_MODAL_TIER} —— 由既有的五张模态定义,不是这次挑的数`, () => {
+  it(`「应用模态」档确实是 ${APP_MODAL_TIER} —— 由剩余的独立 .backdrop 模态定义,不是这次挑的数`, () => {
     for (const file of APP_MODAL_ANCHORS) {
       const rule = ruleIn(file, '.backdrop');
       expect(rule, `${file} 里找不到 .backdrop —— 锚点没了,这一档就成了空口数字`).toBeTruthy();

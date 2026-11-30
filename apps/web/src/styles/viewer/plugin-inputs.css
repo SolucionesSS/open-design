@@ -18,7 +18,7 @@
   gap: 4px;
   flex-shrink: 0;
 }
-.settings-skills .skills-row-actions .icon-btn {
+.settings-skills .skills-row-actions > button {
   width: 26px;
   height: 26px;
   padding: 0;
@@ -33,7 +33,7 @@
   transition: background-color 120ms var(--ease-out), border-color 120ms var(--ease-out),
     color 120ms var(--ease-out);
 }
-.settings-skills .skills-row-actions .icon-btn:hover {
+.settings-skills .skills-row-actions > button:hover {
   background: var(--bg-panel);
   border-color: var(--border);
   color: var(--text);
