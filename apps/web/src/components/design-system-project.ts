@@ -8,10 +8,16 @@ function hasBrandExtractionDesignSystemMetadata(project: Project): boolean {
   );
 }
 
-/** A project imported from / backing a design system. */
+/**
+ * A project imported from / backing a design system, or a standalone
+ * design-system documentation site (`metadata.intent ===
+ * 'design-system-documentation'`, not stamped by any creation flow — it only
+ * affects the card tag and the type filter, never package sync).
+ */
 export function isDesignSystemProject(project: Project): boolean {
   return (
     project.metadata?.importedFrom === 'design-system' ||
+    project.metadata?.intent === 'design-system-documentation' ||
     hasBrandExtractionDesignSystemMetadata(project)
   );
 }

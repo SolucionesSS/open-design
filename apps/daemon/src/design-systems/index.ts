@@ -24,6 +24,7 @@ import {
 
 import { parseFrontmatter } from './frontmatter.js';
 import type { FrontmatterObject, FrontmatterValue } from './frontmatter.js';
+import { invalidateDesignSystemCatalogCache } from './catalog-cache.js';
 import { extractSwiftColors } from './swift-colors.js';
 import { workspaceTeamDesignSystemBindingResourceId } from './workspace-team-binding.js';
 import {
@@ -1336,6 +1337,7 @@ export async function createUserDesignSystem(
       isEditable: true,
       defaultStatus: 'draft',
     });
+    invalidateDesignSystemCatalogCache(root);
     return listed.find((s) => s.id === `user:${dirId}`)!;
   } catch (err) {
     if (createdDir) await rm(dir, { recursive: true, force: true });
@@ -1401,6 +1403,7 @@ export async function updateUserDesignSystem(
     isEditable: true,
     defaultStatus: 'draft',
   });
+  invalidateDesignSystemCatalogCache(root);
   return listed.find((s) => s.id === `user:${dirId}`) ?? null;
 }
 
@@ -1606,6 +1609,7 @@ export async function deleteUserDesignSystem(root: string, id: string): Promise<
   if (!dirId) return false;
   try {
     await rm(path.join(root, dirId), { recursive: true, force: false });
+    invalidateDesignSystemCatalogCache(root);
     return true;
   } catch {
     return false;

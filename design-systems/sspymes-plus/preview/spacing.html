@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es-CR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SSPyMes+ spacing</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body); }
+main { max-width: var(--container-max); margin: 0 auto; padding: var(--space-12) var(--space-6); }
+h1 { margin: 0 0 var(--space-6); font-family: var(--font-display); font-size: var(--text-2xl); letter-spacing: var(--tracking-display); }
+.row { display: flex; align-items: flex-end; gap: var(--space-4); margin-bottom: var(--space-6); }
+.bar { background: var(--accent); border-radius: var(--radius-sm); width: 64px; }
+.meta { font-size: var(--text-sm); color: var(--muted); }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--space-4); }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: var(--space-5); }
+.radii { display: flex; gap: var(--space-4); margin-top: var(--space-6); }
+.r { width: 96px; height: 64px; background: var(--surface); border: 1px solid var(--border); }
+</style>
+</head>
+<body>
+<main>
+<h1>Spacing scale</h1>
+<div class="row">
+<div class="bar" style="height: var(--space-1)"></div><span class="meta">--space-1 · 4px</span>
+<div class="bar" style="height: var(--space-2)"></div><span class="meta">--space-2 · 8px</span>
+<div class="bar" style="height: var(--space-3)"></div><span class="meta">--space-3 · 12px</span>
+<div class="bar" style="height: var(--space-4)"></div><span class="meta">--space-4 · 16px</span>
+<div class="bar" style="height: var(--space-5)"></div><span class="meta">--space-5 · 20px</span>
+<div class="bar" style="height: var(--space-6)"></div><span class="meta">--space-6 · 24px</span>
+<div class="bar" style="height: var(--space-8)"></div><span class="meta">--space-8 · 32px</span>
+<div class="bar" style="height: var(--space-12)"></div><span class="meta">--space-12 · 48px</span>
+</div>
+<h1>Container &amp; sections</h1>
+<p class="meta">--container-max 1200px · gutters 40/24/16 · section-y 32/26/20</p>
+<div class="cards">
+<div class="card">Card · radius-md · space-5</div>
+<div class="card">Card · radius-md · space-5</div>
+<div class="card">Card · radius-md · space-5</div>
+</div>
+<h1>Radii</h1>
+<div class="radii">
+<div class="r" style="border-radius: var(--radius-sm)"></div>
+<div class="r" style="border-radius: var(--radius-md)"></div>
+<div class="r" style="border-radius: var(--radius-lg)"></div>
+<div class="r" style="border-radius: var(--radius-pill)"></div>
+</div>
+</main>
+</body>
+</html>

@@ -205,6 +205,7 @@ interface Props {
   inlineEditableInputNames?: string[];
   footerInputNames?: string[];
   designSystems?: DesignSystemSummary[];
+  designSystemsLoading?: boolean;
   // Persistent design-system selection, surfaced as a borderless picker in the
   // row below the composer (next to the working-directory picker) so it is
   // available for every product kind. `null` = "No design system".
@@ -395,6 +396,7 @@ export const HomeHero = forwardRef<HomeHeroHandle, Props>(function HomeHero(
     onPluginInputValuesChange = () => undefined,
     footerInputNames = EMPTY_INPUT_NAMES,
     designSystems = EMPTY_DESIGN_SYSTEMS,
+    designSystemsLoading = false,
     selectedDesignSystemId = null,
     onDesignSystemChange,
     stagedFiles = EMPTY_STAGED_FILES,
@@ -2316,6 +2318,7 @@ export const HomeHero = forwardRef<HomeHeroHandle, Props>(function HomeHero(
                 variant="home"
                 designSystems={designSystems}
                 selectedId={selectedDesignSystemId}
+                loading={designSystemsLoading}
                 onChange={onDesignSystemChange}
               />
             ) : null}
@@ -2365,6 +2368,7 @@ export const HomeHero = forwardRef<HomeHeroHandle, Props>(function HomeHero(
                     field={field}
                     value={pluginInputValues[field.name]}
                     designSystems={designSystems}
+                    designSystemsLoading={designSystemsLoading}
                     onChange={(value) => {
                       onPluginInputValuesChange({
                         ...pluginInputValues,
@@ -3143,12 +3147,14 @@ function FooterInputOption({
   field,
   value,
   designSystems,
+  designSystemsLoading = false,
   onChange,
   t,
 }: {
   field: InputFieldSpec;
   value: unknown;
   designSystems: DesignSystemSummary[];
+  designSystemsLoading?: boolean;
   onChange: (value: unknown) => void;
   t: ReturnType<typeof useT>;
 }) {
@@ -3189,6 +3195,7 @@ function FooterInputOption({
         label={label}
         designSystems={designSystems}
         selectedId={selectedId}
+        loading={designSystemsLoading}
         onChange={(id) =>
           onChange(id == null ? noneTitle : designSystems.find((system) => system.id === id)?.title ?? noneTitle)
         }

@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">contable - SSPyMes+ suite symbol (tokens)</title>
+  <path d="M 82.78 224.97 A 107 107 0 0 1 82.78 31.03 A 21 21 0 0 1 100.53 69.09 A 65 65 0 0 0 100.53 186.91 A 21 21 0 0 1 82.78 224.97 Z" fill="var(--mass-a)"/><path d="M 173.22 31.03 A 107 107 0 0 1 173.22 224.97 A 21 21 0 0 1 155.47 186.91 A 65 65 0 0 0 155.47 69.09 A 21 21 0 0 1 173.22 31.03 Z" fill="var(--mass-b)"/><circle cx="128" cy="128" r="24" fill="var(--core)"/>
+</svg>

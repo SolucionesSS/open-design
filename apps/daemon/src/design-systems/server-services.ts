@@ -12,6 +12,11 @@ import {
 } from '../db.js';
 import { workspaceTeamSkillBindingAllowsRead } from '../skills/workspace-team-binding.js';
 import { workspaceTeamDesignSystemBindingAllowsRead } from './workspace-team-binding.js';
+import {
+  cachedDesignSystemCatalogRead,
+  designSystemCatalogCacheTtlMs,
+  invalidateDesignSystemCatalogCache,
+} from './catalog-cache.js';
 
 type JsonRecord = Record<string, unknown>;
 type SkillEntry = { id: string; dir?: string } & JsonRecord;
@@ -362,7 +367,18 @@ export function createDesignSystemServerServices({
     workspaceMemberId?: string | null;
     exactTeam?: boolean;
   } = {}) {
-    const builtIn = (await designSystems.listDesignSystems(paths.DESIGN_SYSTEMS_DIR)).map((s) => ({
+    // Directory walks (150+ DESIGN.md + metadata reads) are the dominant cost
+    // of this catalog and repeat identically on every poll of the picker.
+    // Cache per root+options with a short TTL; mutations invalidate explicitly
+    // (see invalidateDesignSystemCatalogCache callers), so the TTL is only a
+    // backstop. The workspace DB filter below stays live on every call.
+    const ttlMs = designSystemCatalogCacheTtlMs();
+    const builtInRaw = await cachedDesignSystemCatalogRead(
+      [paths.DESIGN_SYSTEMS_DIR, null],
+      ttlMs,
+      () => designSystems.listDesignSystems(paths.DESIGN_SYSTEMS_DIR),
+    );
+    const builtIn = builtInRaw.map((s) => ({
       ...s,
       source: 'built-in',
       isEditable: false,
@@ -370,27 +386,33 @@ export function createDesignSystemServerServices({
     }));
     let installed: DesignSystemSummary[] = [];
     try {
-      installed = await designSystems.listDesignSystems(paths.USER_DESIGN_SYSTEMS_DIR, {
-        idPrefix: 'user:',
-        source: 'user',
-        isEditable: true,
-        defaultStatus: 'draft',
-      });
+      installed = await cachedDesignSystemCatalogRead(
+        [paths.USER_DESIGN_SYSTEMS_DIR, 'user:', 'user', true, 'draft'],
+        ttlMs,
+        () => designSystems.listDesignSystems(paths.USER_DESIGN_SYSTEMS_DIR, {
+          idPrefix: 'user:',
+          source: 'user',
+          isEditable: true,
+          defaultStatus: 'draft',
+        }),
+      );
     } catch {
       // User directory may not exist yet or be unreadable.
     }
     const workspaceId = options.workspaceId?.trim();
     if (workspaceId) {
       try {
-        const team = await designSystems.listDesignSystems(
-          teamResourceWorkspaceRoot(paths.USER_DESIGN_SYSTEMS_DIR, workspaceId),
-          {
+        const teamRoot = teamResourceWorkspaceRoot(paths.USER_DESIGN_SYSTEMS_DIR, workspaceId);
+        const team = await cachedDesignSystemCatalogRead(
+          [teamRoot, 'user:', 'user', false, 'published', workspaceId],
+          ttlMs,
+          () => designSystems.listDesignSystems(teamRoot, {
             idPrefix: 'user:',
             source: 'user',
             isEditable: false,
             defaultStatus: 'published',
             workspaceId,
-          },
+          }),
         );
         // Team directories are intentionally retained after reconciliation so
         // offline/local data is recoverable. Availability comes from the local
@@ -940,6 +962,7 @@ export function createDesignSystemServerServices({
 
   return {
     ensureUserDesignSystemWorkspaceProject,
+    invalidateDesignSystemCatalogCache,
     isProjectUsableDesignSystem,
     listAllDesignSystems,
     listAllDesignTemplates,

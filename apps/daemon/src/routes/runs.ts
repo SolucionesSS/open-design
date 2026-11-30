@@ -787,6 +787,7 @@ const SCENARIO_PROJECT_INTENTS: Record<NonNullable<ContractProjectMetadata['inte
   'live-artifact': true,
   'web-clone': true,
   document: true,
+  'design-system-documentation': true,
   'webgl-experience': true,
   'worker-visualizer': true,
   marketing: true,

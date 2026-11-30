@@ -1,0 +1,60 @@
+{
+  "schemaVersion": "od-design-system-project/v1",
+  "id": "sspymes-plus",
+  "name": "SSPyMes+",
+  "category": "Productivity & SaaS",
+  "description": "Enterprise ERP for Costa Rican SMEs: navy shell, suite identity system with license states, Sora/DM Sans type, command-palette-first navigation.",
+  "source": {
+    "type": "bundled",
+    "origin": "SSPyMes+ Core DESIGN.md (sspymes-design-ops) + suite-identity review, curated for OpenDesign"
+  },
+  "files": {
+    "design": "DESIGN.md",
+    "tokens": "tokens.css",
+    "components": "components.html"
+  },
+  "usage": "USAGE.md",
+  "componentsManifest": "components.manifest.json",
+  "importMode": "normalized",
+  "assetsDir": "assets",
+  "craft": {
+    "applies": [],
+    "suggested": [
+      "color",
+      "accessibility-baseline",
+      "state-coverage",
+      "anti-ai-slop"
+    ],
+    "exemptions": []
+  },
+  "preview": {
+    "dir": "preview",
+    "pages": [
+      {
+        "path": "preview/colors.html",
+        "role": "colors",
+        "title": "Colors"
+      },
+      {
+        "path": "preview/typography.html",
+        "role": "typography",
+        "title": "Typography"
+      },
+      {
+        "path": "preview/spacing.html",
+        "role": "spacing",
+        "title": "Spacing"
+      },
+      {
+        "path": "preview/shell-desktop.html",
+        "role": "shell-desktop",
+        "title": "Shell DS-04.1 desktop"
+      },
+      {
+        "path": "preview/shell-compacto.html",
+        "role": "shell-compacto",
+        "title": "Shell DS-04.1 compacto"
+      }
+    ]
+  }
+}

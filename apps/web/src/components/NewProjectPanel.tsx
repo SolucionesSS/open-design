@@ -2491,7 +2491,11 @@ function DesignSystemPicker({
               title={t('newproj.dsNoneTitle')}
               subtitle={t('newproj.dsNoneSub')}
             />
-            {filtered.length === 0 ? (
+            {loading ? (
+              <div className="ds-picker-empty" role="status" aria-live="polite">
+                {t('designSystemPicker.loading')}
+              </div>
+            ) : filtered.length === 0 ? (
               <div className="ds-picker-empty">
                 {t('newproj.dsEmpty', { query })}
               </div>

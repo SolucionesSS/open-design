@@ -417,7 +417,9 @@ export function DesignSystemPicker({
                   </div>
                 ) : null}
                 {officialSystems.map(renderOption)}
-                {filtered.length === 0 ? (
+                {loading ? (
+                  <div className="project-ds-picker-empty" role="status" aria-live="polite">{t('designSystemPicker.loading')}</div>
+                ) : filtered.length === 0 ? (
                   <div className="project-ds-picker-empty">{t('designSystemPicker.empty')}</div>
                 ) : null}
               </div>

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es-CR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SSPyMes+ shell desktop · DS-04.1</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: var(--text-base); }
+.d-root { display: flex; min-height: 100vh; background: #fff; }
+.d-rail { width: 104px; flex: 0 0 104px; background: var(--navy); color: #fff; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px 8px; }
+.d-rail b { color: var(--yellow); }
+.d-side { width: 248px; flex: 0 0 248px; border-right: 1px solid var(--border); padding: 16px; background: var(--surface); }
+.d-inset { flex: 1 1 0%; min-width: 0; background: #fff; display: flex; flex-direction: column; }
+.d-top { height: 56px; flex: 0 0 56px; border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 16px; gap: 12px; background: var(--surface); }
+.d-page { padding: 20px; }
+.d-banner { border: 1px solid var(--warn-bg); border-left: 4px solid var(--warn); background: #fffbeb; padding: 12px; border-radius: 8px; font-size: 13px; }
+code { font-family: var(--font-mono); font-size: 12.5px; }
+/* Mount contract (call, don't copy):
+   <script src="../assets/runtime/0.2.0-ds041/sspymes-design-runtime-0.2.0-ds041.js"></script>
+   SidebarProvider.d-root > SuiteAppShell(rail + moduleSidebar) >
+   SidebarInset.d-inset > PortalDesktopContentColumn(WebShellTopBar 56 + PageShell) */
+</style>
+</head>
+<body>
+<div class="d-root">
+  <div class="d-rail" aria-hidden="true"><b>S+</b><span>104px</span></div>
+  <div class="d-side" aria-hidden="true"><strong>Módulo 248px</strong><p>SuiteCollapsibleModuleSidebar</p></div>
+  <div class="d-inset">
+    <div class="d-top"><strong>WebShellTopBar 56px</strong><span>componentes reales, composición adaptada</span></div>
+    <div class="d-page">
+      <div class="d-banner">Demo DS-04.1 desktop ≥1280px · 0 overflow · toast <code>role="status"</code> · icono activo <code>#059669</code></div>
+      <p>Módulo de ejemplo dentro de <code>PageShell</code>. Los proyectos solo aportan este contenido.</p>
+    </div>
+  </div>
+</div>
+</body>
+</html>

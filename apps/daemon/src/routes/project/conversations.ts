@@ -297,24 +297,29 @@ export function registerProjectConversationRoutes(app: Express, ctx: RegisterPro
         (typeof sourceConversation?.title === 'string' && sourceConversation.title.trim())
           ? sourceConversation.title.trim()
           : null;
-      seedMessages.forEach((m, index) => {
-        // Fresh id per copied message; upsertMessage assigns the next
-        // position so role/content ordering is preserved. Drop the source's
-        // run pointers (runId/lastRunEventId) but keep each turn's verdict —
-        // see `settledForkVerdict`.
-        upsertMessage(db, conv.id, {
-          ...m,
-          id: randomId(),
-          runId: undefined,
-          runStatus: settledForkVerdict(m.runStatus),
-          lastRunEventId: undefined,
-          /* 拿不到源标题就不盖 —— 没有标题的分界线是两条发丝线夹一行空白 */
-          forkedInto:
-            index === boundaryAt && inheritedTitle && seedFromConversationId
-              ? { title: inheritedTitle, conversationId: seedFromConversationId }
-              : undefined,
+      // One transaction for the whole copy: per-message autocommit would
+      // fsync once per message (hundreds of fsyncs on a long fork) and stall
+      // every concurrent catalog read on this single-threaded connection.
+      db.transaction(() => {
+        seedMessages.forEach((m, index) => {
+          // Fresh id per copied message; upsertMessage assigns the next
+          // position so role/content ordering is preserved. Drop the source's
+          // run pointers (runId/lastRunEventId) but keep each turn's verdict —
+          // see `settledForkVerdict`.
+          upsertMessage(db, conv.id, {
+            ...m,
+            id: randomId(),
+            runId: undefined,
+            runStatus: settledForkVerdict(m.runStatus),
+            lastRunEventId: undefined,
+            /* 拿不到源标题就不盖 —— 没有标题的分界线是两条发丝线夹一行空白 */
+            forkedInto:
+              index === boundaryAt && inheritedTitle && seedFromConversationId
+                ? { title: inheritedTitle, conversationId: seedFromConversationId }
+                : undefined,
+          });
         });
-      });
+      })();
     }
     res.json({ conversation: conv });
   });

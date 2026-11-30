@@ -30,8 +30,16 @@ export function invalidateTeamResourceListingCaches(input: {
   input.invalidateSharedCommand(input.scope.principal.teamId);
 }
 
-/** How long a listing stays fresh before the next read kicks a background refresh. */
-const TEAM_RESOURCE_LIST_FRESH_MS = 3000;
+/**
+ * How long a listing stays fresh before the next read kicks a background refresh.
+ *
+ * Deliberately longer than the 15s team poll: the poll invalidates both SWR
+ * layers on every cycle anyway, so a short freshMs only buys a background
+ * `vela shared` subprocess + per-resource materialization storm between
+ * polls (observed as ~1s latency blips on catalog reads). Effective staleness
+ * is still bounded by the poll, and share/unshare routes invalidate explicitly.
+ */
+const TEAM_RESOURCE_LIST_FRESH_MS = 60_000;
 
 /**
  * Cache identity for a listing. Team resource visibility is a function of the
@@ -81,6 +89,8 @@ export interface TeamResourceListCacheOptions {
    * of kinds. The bound only means anything if all three draw from one budget.
    */
   gate: ConcurrencyGate;
+  /** Stable kind name for slow-materialization diagnostics (no PII). */
+  label?: string;
 }
 
 /**
@@ -91,14 +101,29 @@ export function createTeamResourceListCache(
   options: TeamResourceListCacheOptions,
 ): TeamResourceListCache {
   const { share, sync, invalidateSharedCommand, gate } = options;
+  const cacheLabel = options.label ?? 'team-resource';
+  const slowThresholdMs = (): number => {
+    const raw = Number(process.env.OD_SLOW_CATALOG_MS ?? 2000);
+    return Number.isFinite(raw) && raw > 0 ? raw : 2000;
+  };
   const listings = new Map<string, ReturnType<typeof createSwrCache<TeamResourceListing>>>();
   const materialize = async (
     scope: TeamResourceRequestScope,
     readOptions?: TeamResourceSharedReadOptions,
   ): Promise<TeamResourceListing> => {
+    const startedAt = Date.now();
     const resources = await share.sharedResources(scope, readOptions);
+    const listedAt = Date.now();
     if (sync) {
       await mapWithGate(resources, gate, (resource) => sync(resource, scope));
+    }
+    const finishedAt = Date.now();
+    if (finishedAt - startedAt >= slowThresholdMs()) {
+      const at = new Date().toISOString();
+      console.warn(
+        `[perf] ${at} slow team-materialize kind=${cacheLabel} total=${finishedAt - startedAt}ms ` +
+        `hub=${listedAt - startedAt}ms sync=${finishedAt - listedAt}ms resources=${resources.length}`,
+      );
     }
     return { ids: resources.map((resource) => resource.id), resources };
   };

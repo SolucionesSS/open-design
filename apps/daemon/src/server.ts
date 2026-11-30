@@ -25,6 +25,7 @@ import express from 'express';
 import multer from 'multer';
 import JSZip from 'jszip';
 import { execFile } from 'node:child_process';
+import { gzip } from 'node:zlib';
 import { createHash, randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -395,6 +396,7 @@ import {
 } from './design-systems/workspace-owned-create.js';
 import { createDesignSystemGenerationJobStore } from './design-systems/generation-jobs.js';
 import { createDesignSystemServerServices } from './design-systems/server-services.js';
+import { invalidateDesignSystemCatalogCache } from './design-systems/catalog-cache.js';
 import {
   designSystemIdFromWorkspaceTeamBinding,
   designSystemLogicalResourceId,
@@ -1137,6 +1139,7 @@ import {
   type WorkspaceProjectsReconcilerDeps,
 } from './collab/workspace-projects-reconciler.js';
 import {
+  createWorkspaceResourceSignatureTracker,
   createWorkspaceTeamResourceEventCoordinator,
   reconcileWorkspaceResourcesWithRemote,
   type LocalTeamResourceBinding,
@@ -3304,6 +3307,41 @@ export async function startServer({
   // `res.ok` and the export continues without the evidence.
   app.use(CHAT_SCROLL_FORENSICS_PATH, chatScrollForensicsBodyParser);
   app.use(express.json({ limit: '4mb', verify: captureJsonBodySize }));
+
+  // Bandwidth: the home composer fetches the full plugin catalog (several MB
+  // of JSON) on every load. No new dependency — node:zlib only. JSON bodies
+  // >= 1KB are gzipped when the client accepts it; SSE/static/binary go
+  // through write/sendFile and never hit this wrapper.
+  const GZIP_JSON_MIN_BYTES = 1024;
+  app.use('/api', (req, res, next) => {
+    const acceptEncoding = req.headers['accept-encoding'];
+    if (
+      req.method === 'HEAD'
+      || typeof acceptEncoding !== 'string'
+      || !/\bgzip\b/.test(acceptEncoding)
+    ) {
+      return next();
+    }
+    const originalSend = res.send.bind(res);
+    res.send = ((body?: unknown) => {
+      const contentType = String(res.get('Content-Type') ?? '');
+      if (
+        typeof body !== 'string'
+        || body.length < GZIP_JSON_MIN_BYTES
+        || !contentType.includes('json')
+      ) {
+        return (originalSend as (b?: unknown) => unknown)(body);
+      }
+      gzip(body, (error, zipped) => {
+        if (error) return (originalSend as (b?: unknown) => unknown)(body);
+        res.set('Content-Encoding', 'gzip');
+        res.set('Vary', 'Accept-Encoding');
+        originalSend(zipped);
+      });
+      return res;
+    }) as typeof res.send;
+    next();
+  });
   const projectPreviewScopes = createProjectPreviewScopeRegistry();
 
   // Plan §3.K1 — API-token middleware.
@@ -7557,6 +7595,12 @@ export async function startServer({
         error instanceof Error ? error.message : error,
       );
     }
+    // The sync above rewrites team-dir files (metadata stamp on every pass,
+    // pulled content on version change) — drop cached walks for this
+    // workspace's team root so the next catalog read re-walks once.
+    if (workspaceId) {
+      invalidateDesignSystemCatalogCache(teamResourceWorkspaceRoot(USER_DESIGN_SYSTEMS_DIR, workspaceId));
+    }
   }
   async function syncSharedTeamSkill(
     resource: TeamResourceShareRecord,
@@ -7727,7 +7771,10 @@ export async function startServer({
             return runVelaResourceCommand(['shared', '--json'], key);
           },
           () => key,
-          3000,
+          // Same 60s rationale as TEAM_RESOURCE_LIST_FRESH_MS: the 15s poll
+          // invalidates both layers anyway, so a short freshMs here only buys
+          // a background `vela shared` subprocess storm between polls.
+          60_000,
         );
         sharedTeamResourcesCommands.set(key, command);
       }
@@ -7757,10 +7804,12 @@ export async function startServer({
       resource: TeamResourceShareRecord,
       scope: TeamResourceRequestScope,
     ) => Promise<void>,
+    label?: string,
   ) =>
     createTeamResourceListCache({
       share,
       ...(sync ? { sync } : {}),
+      ...(label ? { label } : {}),
       gate: teamResourceMaterializationGate,
       invalidateSharedCommand: (workspaceId) =>
         sharedTeamResourcesCommand.invalidate(workspaceId),
@@ -7828,6 +7877,7 @@ export async function startServer({
   const designSystemsTeamList = cachedTeamResourceList(
     designSystemsTeamShare,
     syncSharedTeamDesignSystem,
+    'design_system',
   );
   const notifyDesignSystemLinkedMutation = (
     resourceId: string,
@@ -7895,6 +7945,7 @@ export async function startServer({
   const pluginsTeamList = cachedTeamResourceList(
     pluginsTeamShare,
     syncSharedTeamPlugin,
+    'plugin',
   );
   registerTeamResourceShareRoutes(app, {
     basePath: 'plugins',
@@ -7935,6 +7986,7 @@ export async function startServer({
   const skillsTeamList = cachedTeamResourceList(
     skillsTeamShare,
     syncSharedTeamSkill,
+    'skill',
   );
   registerTeamResourceShareRoutes(app, {
     basePath: 'skills',
@@ -8202,6 +8254,18 @@ export async function startServer({
   // `resourceKind` scopes the pass to just the kind the event was about;
   // omitted (hub reconnect catch-up, the poll fallback) reconciles every
   // kind this daemon drives it for.
+  //
+  // Poll cost guard: the 15s poll used to invalidate every listing cache and
+  // run a full authoritative materialize+reconcile per kind on every tick, so
+  // any UI read landing in that window blocked on hub subprocesses + sync
+  // writes (the observed ~1-15s catalog stalls). The hub listing itself is the
+  // change signal: when ids+versions are identical to the last poll there is
+  // nothing to invalidate, materialize, or retire, and the poll becomes three
+  // cheap hub reads. A full pass still runs on boot, on push events, on hub
+  // errors, and every Nth poll as a drift catch-up.
+  const teamResourcePollSkipTracker = createWorkspaceResourceSignatureTracker();
+  const teamResourcePollCounts = new Map<string, number>();
+  const TEAM_RESOURCE_POLL_FULL_EVERY = 8;
   const reconcileTeamResourcesFromRemote = async (
     resourceKind?: string,
     workspaceId?: string,
@@ -8229,6 +8293,50 @@ export async function startServer({
       ? RECONCILED_TEAM_RESOURCE_KINDS.filter((kind) => kind === resourceKind)
       : RECONCILED_TEAM_RESOURCE_KINDS;
     if (kinds.length === 0) return;
+    // Skip the invalidate+reconcile storm when the hub listing is identical to
+    // the last poll: same ids+versions means nothing to retract, materialize,
+    // or retire, and UI reads keep serving the warm cache instead of blocking
+    // on a full re-materialization. Push events (resourceKind/resourceId),
+    // hub errors, the first poll, and every Nth poll always take the full
+    // path below so drift can never accumulate silently.
+    if (!resourceKind && !resourceId && reason === 'poll') {
+      const pollCount = (teamResourcePollCounts.get(requestedWorkspaceId) ?? 0) + 1;
+      teamResourcePollCounts.set(requestedWorkspaceId, pollCount);
+      if (pollCount % TEAM_RESOURCE_POLL_FULL_EVERY !== 1) {
+        const kindShares: Record<string, { sharedResources: (scope: typeof scope, options?: { authoritative?: boolean }) => Promise<Array<{ id: string; versionId?: string }>> }> = {
+          design_system: designSystemsTeamShare,
+          plugin: pluginsTeamShare,
+          skill: skillsTeamShare,
+        };
+        let unchanged = true;
+        let changedKind: string | null = null;
+        for (const kind of kinds) {
+          let resources: Array<{ id: string; versionId?: string }>;
+          try {
+            resources = await kindShares[kind].sharedResources(scope, { authoritative: true });
+          } catch {
+            unchanged = false;
+            break;
+          }
+          const changed = teamResourcePollSkipTracker.observe(
+            requestedWorkspaceId,
+            kind,
+            resources.map((resource) => ({ resourceId: resource.id, versionId: resource.versionId })),
+          );
+          if (changed) {
+            unchanged = false;
+            changedKind = kind;
+            break;
+          }
+        }
+        const at = new Date().toISOString();
+        if (unchanged) {
+          console.warn(`[perf] ${at} team-poll skip workspace=${requestedWorkspaceId} kinds=${kinds.join(',')}`);
+          return;
+        }
+        console.warn(`[perf] ${at} team-poll full workspace=${requestedWorkspaceId} changedKind=${changedKind ?? 'fetch-error'}`);
+      }
+    }
     // A Team listing has two SWR layers: the per-kind parsed/materialized
     // response and the raw shared command underneath it. Drop both before the
     // authoritative reconciliation pass so the next UI read cannot keep

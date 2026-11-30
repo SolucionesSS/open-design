@@ -89,6 +89,14 @@ export function openDatabase(projectRoot: string, { dataDir }: { dataDir?: strin
   const db = new Database(file);
   db.pragma('journal_mode = WAL');
   db.pragma('foreign_keys = ON');
+  // NORMAL is the WAL-appropriate durability level: with WAL it syncs only at
+  // checkpoints instead of fsyncing on every commit (the FULL default stalls
+  // the single-threaded event loop on each write). A crash may lose the last
+  // uncheckpointed transaction — acceptable for this local cache DB.
+  db.pragma('synchronous = NORMAL');
+  // Readers must not fail fast with SQLITE_BUSY while a 5s background timer
+  // holds a brief write lock; wait instead of 500ing catalog reads.
+  db.pragma('busy_timeout = 5000');
   migrate(db);
   dbInstance = db;
   dbFile = file;
@@ -190,6 +198,12 @@ function migrate(db: SqliteDb): void {
 
     CREATE INDEX IF NOT EXISTS idx_workspace_resources_type_workspace
       ON workspace_resources(resource_type, workspace_id, updated_at DESC);
+
+    -- Covers per-workspace team scans and listTeamWorkspaceResourceWorkspaceIds
+    -- (visibility/resource_state filter), which otherwise full-scan the table
+    -- on every catalog read and every 15s background poll.
+    CREATE INDEX IF NOT EXISTS idx_workspace_resources_workspace_state
+      ON workspace_resources(workspace_id, visibility, resource_state);
 
     CREATE TABLE IF NOT EXISTS templates (
       id TEXT PRIMARY KEY,

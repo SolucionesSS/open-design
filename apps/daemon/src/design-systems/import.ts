@@ -3,6 +3,7 @@ import path from 'node:path';
 
 import { extractComponentsManifest } from '@open-design/contracts/design-systems/components-manifest';
 import { renderDesignTokensJson, renderTailwindV4Css } from '@open-design/contracts/design-systems/derived-token-outputs';
+import { invalidateDesignSystemCatalogCache } from './catalog-cache.js';
 import {
   buildDesignTokenContract,
   buildReportWithSelfCheck,
@@ -189,6 +190,7 @@ export async function importLocalDesignSystemProject(
   const copiedFonts = await copyFonts(scan.fonts, outDir);
   files.push(...copiedAssets);
   files.push(...copiedFonts);
+  invalidateDesignSystemCatalogCache(userDesignSystemsRoot);
   return { id, dir: outDir, files };
 }
 

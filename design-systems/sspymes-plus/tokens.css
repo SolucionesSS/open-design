@@ -1,0 +1,116 @@
+/* ─────────────────────────────────────────────────────────────────────────
+ * design-systems/sspymes-plus/tokens.css
+ *
+ * Canonical semantic tokens for the "SSPyMes+" brand — the enterprise ERP
+ * for Costa Rican SMEs. Light operational canvas, deep-navy shell, one
+ * action blue, four licensed product suites identified by hue + geometry,
+ * never by hue alone.
+ *
+ * Sync rule: shared schema values track SSPyMes+ Core
+ * (.od/design-systems/sspymes-core/tokens.css, GENERATED from
+ * frontend/packages/design-tokens/src/tokens.json). Where this file and
+ * Core disagree on a shared token, Core wins. Brand-only extensions below
+ * (--navy, --navy-2, --yellow, --neutral-bg, --ok-bg, --warn-bg, --red-bg,
+ * --shadow-1/2) are allowlisted in BRAND_EXTENSIONS["sspymes-plus"] and
+ * have no Core counterpart.
+ *
+ * Brand identity in three sentences:
+ *   1. Trust through restraint: hairline borders, flat surfaces, tabular
+ *      numerals, and a single action blue (#0f5daa) reserved for the one
+ *      thing that matters per screen.
+ *   2. Sora for display and product voice, DM Sans for every operational
+ *      word, JetBrains Mono for consecutive numbers and invoice keys.
+ *   3. Suites are licensed products, not nav items: Contable blue,
+ *      Ventas green, Proveeduría orange, RRHH violet, all sharing the
+ *      brand-yellow core (#f2b200); unlicensed suites render grayscale
+ *      with an explicit text state.
+ * ─────────────────────────────────────────────────────────────────── */
+
+:root {
+  /* ─── Surface (Core-synced) ────────────────────────────────────── */
+  --bg:            #f8fafc;
+  --surface:       #ffffff;
+  --surface-warm:  var(--surface);
+  --neutral-bg:    #f1f5f9;
+
+  /* ─── Brand shell (extension, no Core counterpart) ─────────────── */
+  --navy:          #0b1d3a;
+  --navy-2:        #12294d;
+  --yellow:        #f2b200;
+
+  /* ─── Foreground (Core-synced) ─────────────────────────────────── */
+  --fg:     #0f172a;
+  --fg-2:   var(--fg);
+  --muted:  #64748b;
+  --meta:   var(--muted);
+
+  /* ─── Border (Core-synced) ─────────────────────────────────────── */
+  --border:       #e5e7eb;
+  --border-soft:  var(--border);
+
+  /* ─── Accent (Core-synced) ─────────────────────────────────────── */
+  --accent:        #0f5daa;
+  --accent-on:     #ffffff;
+  --accent-hover:  #0c4e91;
+  --accent-active: #0a4379;
+
+  /* ─── Semantic (Core-synced + brand tints) ─────────────────────── */
+  --success:  #16a34a;
+  --ok-bg:    #eaf7ef;
+  --warn:     #d97706;
+  --warn-bg:  #fdf3e3;
+  --danger:   #dc2626;
+  --red-bg:   #fdecec;
+
+  /* ─── Typography (Core-synced) ─────────────────────────────────── */
+  --font-display: Sora, ui-sans-serif, system-ui, sans-serif;
+  --font-body:    DM Sans, ui-sans-serif, system-ui, sans-serif;
+  --font-mono:    JetBrains Mono, ui-monospace, monospace;
+  --text-xs:   11px;
+  --text-sm:   13px;
+  --text-base: 15px;
+  --text-lg:   18px;
+  --text-xl:   20px;
+  --text-2xl:  24px;
+  --text-3xl:  30px;
+  --text-4xl:  36px;
+  --leading-body:  1.5;
+  --leading-tight: 1.25;
+  --tracking-display: -0.02em;
+
+  /* ─── Spacing (Core-synced) ────────────────────────────────────── */
+  --space-1:  4px;
+  --space-2:  8px;
+  --space-3:  12px;
+  --space-4:  16px;
+  --space-5:  20px;
+  --space-6:  24px;
+  --space-8:  32px;
+  --space-12: 48px;
+  --section-y-desktop: 24px;
+  --section-y-tablet:  20px;
+  --section-y-phone:   16px;
+  --container-max: 1280px;
+  --container-gutter-desktop: 24px;
+  --container-gutter-tablet:  20px;
+  --container-gutter-phone:   16px;
+
+  /* ─── Radius (Core-synced) ─────────────────────────────────────── */
+  --radius-sm:   8px;
+  --radius-md:   0.75rem;
+  --radius-lg:   16px;
+  --radius-pill: 9999px;
+
+  /* ─── Elevation (Core-synced + brand whispers) ──────────────────── */
+  --elev-flat:   none;
+  --elev-ring:   0 0 0 1px var(--border);
+  --elev-raised: 0 4px 12px rgb(15 23 42 / 0.06);
+  --shadow-1: 0 1px 2px rgb(15 23 42 / 0.05);
+  --shadow-2: 0 8px 24px -8px rgb(15 23 42 / 0.14);
+  --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
+
+  /* ─── Motion (Core-synced) ─────────────────────────────────────── */
+  --motion-fast: 150ms;
+  --motion-base: 200ms;
+  --ease-standard: cubic-bezier(0, 0, 0.58, 1);
+}

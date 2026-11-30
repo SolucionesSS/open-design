@@ -26,7 +26,7 @@ import { listConversations, listMessages, listProjects } from './db.js';
 import { listDesignSystems } from './design-systems/index.js';
 import { listFiles, resolveProjectDir } from './projects.js';
 import { registerLibraryAsset } from './library.js';
-import { findReferencedAssetByOrigin, hasDesignSystemSource } from './library-store.js';
+import { hasReferencedAssetByOrigin, hasDesignSystemSource } from './library-store.js';
 import { observeRead } from './services/daemon-health.js';
 
 type SqliteDb = Database.Database;
@@ -292,8 +292,10 @@ async function reconcileProjects(
         if (!isDeliverable(file)) continue;
         const rel = file.path ?? file.name;
         if (!rel) continue;
-        // Cheap "already synced?" guard — no bytes read.
-        if (findReferencedAssetByOrigin(db, project.id, rel)) {
+        // Cheap "already synced?" guard — no bytes read. Existence-only query:
+        // hydrating the full record (+ its sources) per file cost thousands
+        // of wasted queries per pass.
+        if (hasReferencedAssetByOrigin(db, project.id, rel)) {
           result.deduped += 1;
           continue;
         }

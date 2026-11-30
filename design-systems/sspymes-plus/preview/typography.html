@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es-CR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SSPyMes+ typography</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body); }
+main { max-width: var(--container-max); margin: 0 auto; padding: var(--space-12) var(--space-6); }
+h1 { font-family: var(--font-display); font-size: var(--text-3xl); letter-spacing: var(--tracking-display); line-height: var(--leading-tight); margin: 0 0 var(--space-4); }
+.spec { border-top: 1px solid var(--border-soft); padding: var(--space-4) 0; }
+.spec small { display: block; color: var(--muted); font-size: var(--text-sm); }
+.t4xl { font-family: var(--font-display); font-size: var(--text-4xl); letter-spacing: var(--tracking-display); line-height: var(--leading-tight); }
+.t3xl { font-family: var(--font-display); font-size: var(--text-3xl); letter-spacing: var(--tracking-display); line-height: var(--leading-tight); }
+.t2xl { font-family: var(--font-display); font-size: var(--text-2xl); letter-spacing: var(--tracking-display); line-height: var(--leading-tight); }
+.txl { font-family: var(--font-display); font-size: var(--text-xl); line-height: var(--leading-tight); }
+.tlg { font-size: var(--text-lg); }
+.tbase { font-size: var(--text-base); }
+.tsm { font-size: var(--text-sm); color: var(--fg-2); }
+.txs { font-size: var(--text-xs); color: var(--muted); }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.eyebrow { font-size: var(--text-xs); font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--meta); }
+</style>
+</head>
+<body>
+<main>
+<h1>Type scale</h1>
+<div class="spec"><span class="eyebrow">Display · Sora</span></div>
+<div class="spec"><span class="t4xl">Hola, Platform</span><small>--text-4xl · Sora 800 · tracking --tracking-display</small></div>
+<div class="spec"><span class="t3xl">Suites de trabajo</span><small>--text-3xl · H1</small></div>
+<div class="spec"><span class="t2xl">Requiere tu atención</span><small>--text-2xl · H2 panel</small></div>
+<div class="spec"><span class="txl">Administración</span><small>--text-xl · H3</small></div>
+<div class="spec"><span class="tlg">Lead paragraph</span><small>--text-lg · featured body</small></div>
+<div class="spec"><span class="tbase">Cuerpo operativo a 15px con interlineado 1.5. Nunca se reduce para encajar densidad.</span><small>--text-base · --leading-body</small></div>
+<div class="spec"><span class="tsm">Etiquetas y descripciones secundarias.</span><small>--text-sm</small></div>
+<div class="spec"><span class="txs">Captions y metadatos no esenciales.</span><small>--text-xs · --meta</small></div>
+<div class="spec"><span class="mono num">₡1.240.500 · 001-000124 · 2026-11-08</span><small>--font-mono · tabular-nums</small></div>
+<div class="spec"><span class="eyebrow">Soluciones SS · Panel principal</span><small>eyebrow · 11px uppercase</small></div>
+</main>
+</body>
+</html>

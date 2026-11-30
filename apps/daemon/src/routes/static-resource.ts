@@ -793,6 +793,15 @@ export function registerStaticResourceRoutes(app: Express, ctx: RegisterStaticRe
   });
 
   app.get('/api/design-systems', async (req, res) => {
+    // Spike attribution (transient 1-15s stalls observed on this route with an
+    // idle event loop): cumulative per-phase timings, logged only when the
+    // total exceeds OD_SLOW_CATALOG_MS (default 2000). Read-only diagnostics —
+    // no behavior change. Remove once the stall source is fixed.
+    const slowTraceStart = Date.now();
+    const slowTrace: Array<[string, number]> = [];
+    const markSlowTrace = (phase: string): void => {
+      slowTrace.push([phase, Date.now() - slowTraceStart]);
+    };
     try {
       // The library CATALOG is workspace-scoped (#145): user design systems all
       // share one directory on disk, so without this the systems authored in
@@ -810,10 +819,12 @@ export function registerStaticResourceRoutes(app: Express, ctx: RegisterStaticRe
       const workspaceId = workspaceContext?.workspaceId
         ?? (catalogAuthority ? null : (await resolveWorkspaceScope?.(req)) ?? null);
       const workspaceMemberId = workspaceContext?.workspaceMemberId ?? null;
+      markSlowTrace('authority');
       const catalog = await listAllDesignSystems({
         workspaceId,
         workspaceMemberId,
       });
+      markSlowTrace('list');
       const visibleSystems = workspaceId && workspaceMemberId
         ? catalog.filter((system) => {
             if (system.source !== 'user') return true;
@@ -840,6 +851,7 @@ export function registerStaticResourceRoutes(app: Express, ctx: RegisterStaticRe
               && personalBinding.createdByWorkspaceMemberId === workspaceMemberId;
           })
         : catalog;
+      markSlowTrace('filter');
       // recvqb6mfyqXLD: decorate every teamSynced entry with the same
       // mutate verdict the PATCH/DELETE routes enforce, so any surface that
       // renders straight off this list (e.g. `ProjectView`'s in-project
@@ -859,7 +871,16 @@ export function registerStaticResourceRoutes(app: Express, ctx: RegisterStaticRe
             )),
           )
         : visibleSystems.map(({ body, ...rest }) => rest);
+      markSlowTrace('decorate');
       res.json({ designSystems });
+      markSlowTrace('send');
+      const slowThresholdMs = Number(process.env.OD_SLOW_CATALOG_MS ?? 2000);
+      const totalSlowMs = Date.now() - slowTraceStart;
+      if (totalSlowMs >= slowThresholdMs) {
+        console.warn(
+          `[perf] ${new Date().toISOString()} slow GET /api/design-systems total=${totalSlowMs}ms phases=${slowTrace.map(([phase, at]) => `${phase}@${at}`).join(' ')}`,
+        );
+      }
     } catch (err: any) {
       if (sendWorkspaceScopeError(res, err)) return;
       res.status(500).json({ error: String(err) });

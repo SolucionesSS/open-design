@@ -150,6 +150,11 @@ const residualAllowedExactPaths = new Set([
   "tools/pack/resources/mac/notarize.cjs",
   // electron-builder hook path; CJS compatibility entry used by tools-pack desktop builds.
   "tools/pack/resources/web-standalone-after-pack.cjs",
+  // Versioned SSPyMes+ design-system browser runtime (DS-04.1 shell). Vendored
+  // IIFE browser asset served to OpenDesign artifacts via
+  // design-systems/sspymes-plus/assets/runtime/; never project-owned code,
+  // must not be retypecast to TypeScript. Integrity pinned by SHA256SUMS.
+  "design-systems/sspymes-plus/assets/runtime/0.2.0-ds041/sspymes-design-runtime-0.2.0-ds041.js",
 ]);
 
 const residualAllowedPathPrefixes = [

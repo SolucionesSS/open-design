@@ -1,0 +1,235 @@
+{
+  "schemaVersion": "sspymes-design-runtime-release/1",
+  "name": "sspymes-design-runtime",
+  "version": "0.2.0-ds041",
+  "channel": "experimental",
+  "target": "browser-iife",
+  "supersedes": "0.1.0",
+  "builtAt": "2026-11-22T15:21:20.248Z",
+  "build": {
+    "tool": "vite",
+    "version": "8.3.7",
+    "node": "v24.21.0",
+    "entries": 1,
+    "formats": [
+      "iife"
+    ],
+    "globalName": "SSPyMesDesignRuntime",
+    "minified": false,
+    "sourcemap": true,
+    "reactVersion": "19.3.1",
+    "reactCopies": 1,
+    "compileInvocations": 2,
+    "compileNote": "Invocation 1 was discarded because PortalDesktopContentColumn was missing from the export surface; the published artifacts come only from invocation 2. No consumer build involved."
+  },
+  "artifacts": {
+    "sspymes-design-runtime-0.2.0-ds041.js": {
+      "bytes": 2634306,
+      "sha256": "513730ebd156834776cd2918d047d71f9120dbe05ba6c6544ea6dda6dcc832d0"
+    },
+    "sspymes-design-runtime-0.2.0-ds041.css": {
+      "bytes": 350175,
+      "sha256": "04e2c15f5f10ae4de8d68330a133536ca7c44f5d86ab3cbea7d787515d294c7f"
+    }
+  },
+  "inputs": {
+    "entry": {
+      "path": "src/runtime-entry.tsx",
+      "sha256": "8057d90e84644857a5dfbbbc4c8d3d9fb5451009f2a4026281ea59d173595209"
+    },
+    "css": {
+      "path": "src/runtime.css",
+      "sha256": "f4c31b41442ccb5e7f1bf70bfd1c59db106be4ae3d3efbc9845a575da5df148c"
+    },
+    "viteConfig": {
+      "path": "vite.config.mjs",
+      "sha256": "7c8d7a36ecedd72bdf82ab11417a28213cbc32a550ae21e1519235031250bf28"
+    },
+    "postbuild": {
+      "path": "postbuild.mjs",
+      "sha256": "708d40357eae0666d9f4e06061db0b0b6bc780809a7d74c70475b6e477f628f1"
+    }
+  },
+  "fonts": {
+    "policy": "Sora + DM Sans only; JetBrains Mono deliberately excluded (known Core issue).",
+    "files": {
+      "sora-400.woff2": {
+        "sha256": "3902474d3ece89c8580d5ef3325cf58753e6e45a86f9957b4dacc4fce2e7fde1"
+      },
+      "dm-sans-400.woff2": {
+        "sha256": "468d56b6b25b05b70190b6c233d773f6f1770e8579827ce022a57f03fa8002fb"
+      },
+      "dm-sans-400-italic.woff2": {
+        "sha256": "f3135f3a240c799aaf56adaf6f6ca51a1d4157b9301dbaf987760adca9e5d57a"
+      }
+    }
+  },
+  "upstream": {
+    "repository": "sspymes-core",
+    "commit": "55941a74a341a8c33cfa729ac0e70c946e3ba99f",
+    "branch": "build/setup-windows-adapter",
+    "committedAt": "2026-11-14T14:26:24-06:00",
+    "dirty": true,
+    "dirtyPaths": [
+      "M docs/reference/design-system.md",
+      " M package.json",
+      " M tools/scripts/sync-opendesign-design-system.mjs"
+    ],
+    "dirtyDiffSha256": "732772ed6a0a724f12667b8e67a8ebf50a7647f66855e6c8077d3dfe635ddf34",
+    "note": "Pre-existing dirtiness; DS-04.1 is read-only on sspymes-core. The released 0.1.0 runtime remains unmodified and was not recompiled."
+  },
+  "sources": {
+    "src/shells/suite/suite-app-shell.tsx": {
+      "sha256": "60eb4103c2ebc0dccc2047c0c953b1090f43608ce84b8df80ba3757d4872037d",
+      "gitBlob": "25b42cce737070d7ce7a1d52dbd85f74d212f4e3"
+    },
+    "src/shells/suite/suite-rail.tsx": {
+      "sha256": "dafa6c4a964cf8ac62290c13bbd07cba9a6cc0b70f3a173d1d87e92dbc47554a",
+      "gitBlob": "89185a8479e946e9e3f9c5eaff701a1ac20f8ed9"
+    },
+    "src/shells/suite/suite-module-sidebar.tsx": {
+      "sha256": "6eb6f87c7f541ffd95bd7e2494c065c39f25c7d7b24653f744d2330719a6bdc0",
+      "gitBlob": "eefec22811b5c6a022af1fdb58923a3e7c455c91"
+    },
+    "src/shells/suite/suite-collapsible-module-sidebar.tsx": {
+      "sha256": "1e8941641528458016891f47512c03d764d6ee1436b49cbdf9164e207216817a",
+      "gitBlob": "5ab484ad6888089ebd0c5d810e1f983f7cbece8a"
+    },
+    "src/shells/suite/constants.ts": {
+      "sha256": "aee2e3771cb55656734f8e8c2d4706e76db9aef7d4ce9452cf2d618605ef92f4",
+      "gitBlob": "32332ffb6b3ad17ac2a80f65c1b4ae3b1520aec9"
+    },
+    "src/shells/portal/web-shell-top-bar.tsx": {
+      "sha256": "fa2dca3d32960a1867596aeccb93c6c4501b3e5e115a04932b788bb4a44e87c5",
+      "gitBlob": "f7e2c106471ec69a7c4ae71250e1bdfea480c87f"
+    },
+    "src/shells/portal/portal-shell-user-menu.tsx": {
+      "sha256": "43a18a1ea3a3a9969b747c733a217bce220cd5e6168546b22ec4cd6ec70fd28b",
+      "gitBlob": "65f0e29d68479a1fc4ae63d1a783fe2cf32d9360"
+    },
+    "src/shells/portal/notifications-menu.tsx": {
+      "sha256": "a2341635076565022cbc4624d2f3b6660a66c06392c566be3b75aca6edb89e36",
+      "gitBlob": "74f7b12d4279b3b7881d25b03caebd9d49e3af27"
+    },
+    "src/primitives/sidebar.tsx": {
+      "sha256": "18b1fd319f50eeb62fdaaae5fd49fafe2fc8de4215b92756244e9da29c37f6dd",
+      "gitBlob": "878be59d691e0a12bdd5d3c7c7153b6d1f1bc0f3"
+    },
+    "src/layout/page/page-shell.tsx": {
+      "sha256": "607529cb4749ee76e819662bfc0f067c1894d830d9141dc8399d91e274cd9705",
+      "gitBlob": "1dca6c04d74c1cca5db71a0c64c11dbddfc17a70"
+    },
+    "src/theme.css": {
+      "sha256": "4b71cec30b337c8c4f7403301eebe48b9f00516ae49e7535fa8e96906eb0b906",
+      "gitBlob": "24e2551f724fa777743c3af37dfecca1c34486d4"
+    }
+  },
+  "propSurface": {
+    "SuiteAppShell": {
+      "file": "src/shells/suite/suite-app-shell.tsx",
+      "props": [
+        "rail",
+        "moduleSidebar",
+        "children"
+      ]
+    },
+    "SuiteRail": {
+      "file": "src/shells/suite/suite-rail.tsx",
+      "props": [
+        "home",
+        "suites",
+        "footerActions",
+        "brandAlt",
+        "brandSrc",
+        "suitesNavLabel"
+      ],
+      "itemProps": {
+        "SuiteRailItem": [
+          "id",
+          "label",
+          "icon",
+          "logoSrc",
+          "active",
+          "render"
+        ]
+      }
+    },
+    "SuiteModuleSidebar": {
+      "file": "src/shells/suite/suite-module-sidebar.tsx",
+      "props": [
+        "suiteBranding",
+        "navItems",
+        "navLabel",
+        "collapsed",
+        "showCollapse",
+        "onCollapse",
+        "collapseLabel"
+      ],
+      "itemProps": {
+        "SuiteModuleNavItem": [
+          "id",
+          "label",
+          "icon",
+          "active",
+          "render"
+        ]
+      }
+    },
+    "SuiteCollapsibleModuleSidebar": {
+      "file": "src/shells/suite/suite-collapsible-module-sidebar.tsx",
+      "props": [
+        "suiteBranding",
+        "navItems",
+        "navLabel"
+      ]
+    },
+    "SidebarProvider": {
+      "file": "src/primitives/sidebar.tsx",
+      "props": [
+        "defaultOpen",
+        "open",
+        "onOpenChange",
+        "className",
+        "style",
+        "children"
+      ]
+    },
+    "WebShellTopBar": {
+      "file": "src/shells/portal/web-shell-top-bar.tsx",
+      "props": [
+        "className",
+        "centerSlot",
+        "rightSlot",
+        "showNotifications",
+        "notifications",
+        "unreadCount",
+        "onNotificationSelect",
+        "onMarkAllRead",
+        "onViewAllNotifications",
+        "showEnvironmentBadge"
+      ]
+    },
+    "PageShell": {
+      "file": "src/layout/page/page-shell.tsx",
+      "props": [
+        "children",
+        "className",
+        "padding"
+      ]
+    }
+  },
+  "consumerContract": {
+    "reactSingleton": "Consumer pages must use the bundled R.React/R.h; never load another React.",
+    "css": "Compiled theme + component utilities injected by the IIFE; consumer page uses plain CSS + tokens.",
+    "externalRequests": 0,
+    "sourcemap": "Not shipped in vendor/; retained as restricted evidence. Do not distribute."
+  },
+  "sourcemap": {
+    "name": "sspymes-design-runtime-0.2.0-ds041.js.map",
+    "bytes": 3839745,
+    "sha256": "1c675fa608b14299ea15a4c5a620b457fbe30f25bbe0b020d71b6f5684d14085",
+    "disposition": "withheld-from-vendor",
+    "evidencePath": "EVIDENCE/restricted/sourcemap/sspymes-design-runtime-0.2.0-ds041.js.map",
+    "reason": "Review P2: map carries sourcesContent and absolute local paths. Kept as evidence, not shipped/previewed. Do not share publicly."
+  }
+}

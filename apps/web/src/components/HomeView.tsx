@@ -3190,6 +3190,11 @@ export function HomeView({
         inlineEditableInputNames={active?.editableInputNames ?? []}
         footerInputNames={footerInputNamesForChip(active?.chipId ?? null)}
         designSystems={designSystemPickerSystems}
+        designSystemsLoading={
+          designSystemsLoading
+          || workspaceContextState.loading
+          || workspaceContextState.identityChangePending === true
+        }
         selectedDesignSystemId={designSystemId}
         onDesignSystemChange={handleDesignSystemChange}
         stagedFiles={stagedFiles}

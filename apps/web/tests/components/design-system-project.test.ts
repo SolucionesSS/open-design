@@ -41,6 +41,12 @@ describe('isDesignSystemProject', () => {
     expect(isDesignSystemProject(project({ designSystemId: 'default', metadata: { kind: 'prototype' } }))).toBe(false);
     expect(isDesignSystemProject(project())).toBe(false);
   });
+
+  it('matches design-system documentation sites by intent', () => {
+    expect(
+      isDesignSystemProject(project({ metadata: { kind: 'other', intent: 'design-system-documentation' } })),
+    ).toBe(true);
+  });
 });
 
 describe('resolveProjectDesignSystemId', () => {

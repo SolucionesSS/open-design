@@ -204,13 +204,18 @@ export interface ProjectMetadata {
   // `document`: resume/report/PDF projects from the Home `document` card — an
   // analytics-only discriminator (no product behavior keys off it) so a created
   // `other`-kind project reports `project_kind: 'document'` instead of generic
-  // `other`. `webgl-experience` and `worker-visualizer`: the powered-preview
+  // `other`. `design-system-documentation`: standalone design-system
+  // documentation sites — a display-only discriminator (card tag + type
+  // filter) so they read as Design System instead of falling through to the
+  // generic prototype bucket; no generation, sync, or analytics behavior keys
+  // off it. `webgl-experience` and `worker-visualizer`: the powered-preview
   // GPU / off-main-thread scenario cards — analytics-only discriminators for the
   // powered-artifact chips.
   intent?:
     | 'live-artifact'
     | 'web-clone'
     | 'document'
+    | 'design-system-documentation'
     | 'webgl-experience'
     | 'worker-visualizer'
     | 'marketing'

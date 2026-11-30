@@ -82,8 +82,11 @@ function loadManifest(dir: string): Record<string, BakeEntry> {
   }
 }
 
-export function bakedPreviewBlock(id: string, dir: string): BakedPreviewBlock | null {
-  const entry = loadManifest(dir)[id];
+function resolveBakedPreviewBlock(
+  entry: BakeEntry | undefined,
+  dir: string,
+  isOnDisk: (video: string, poster: string) => boolean,
+): BakedPreviewBlock | null {
   if (!entry || !entry.video || !entry.poster) return null;
   // Resolve where the clip is fetchable from, in priority order:
   //   1. an explicit OD_PLUGIN_PREVIEWS_BASE_URL override;
@@ -93,14 +96,19 @@ export function bakedPreviewBlock(id: string, dir: string): BakedPreviewBlock | 
   //      web deployment, so neither needs any config: the checked-in manifest
   //      names the clips and they're served from R2's CDN.
   const envBase = process.env.OD_PLUGIN_PREVIEWS_BASE_URL?.replace(/\/+$/, '');
-  const onDisk =
-    existsSync(path.join(dir, entry.video)) && existsSync(path.join(dir, entry.poster));
+  const onDisk = isOnDisk(entry.video, entry.poster);
   const base = envBase || (onDisk ? PLUGIN_PREVIEWS_ROUTE : DEFAULT_PUBLIC_BASE);
   return {
     poster: `${base}/${entry.poster}`,
     video: `${base}/${entry.video}`,
     ...(typeof entry.holdMs === 'number' ? { holdMs: entry.holdMs } : {}),
   };
+}
+
+export function bakedPreviewBlock(id: string, dir: string): BakedPreviewBlock | null {
+  const entry = loadManifest(dir)[id];
+  return resolveBakedPreviewBlock(entry, dir, (video, poster) =>
+    existsSync(path.join(dir, video)) && existsSync(path.join(dir, poster)));
 }
 
 // Attach the baked clip under `manifest.od.bakedPreview` (a SEPARATE field —
@@ -112,10 +120,24 @@ export function applyBakedPreviews<T extends { id: string; manifest?: unknown }>
   records: T[],
   dir: string,
 ): T[] {
+  // Load once per call (mtime-cached): the previous shape re-statted the
+  // manifest per record (N statSync per listing).
   const previews = loadManifest(dir);
   if (Object.keys(previews).length === 0) return records;
+  // Memoize on-disk checks per clip pair: plugins that share a bake (or repeat
+  // entries) must not re-stat the same two files per record.
+  const onDiskCache = new Map<string, boolean>();
+  const isOnDisk = (video: string, poster: string): boolean => {
+    const key = `${video}${poster}`;
+    const cached = onDiskCache.get(key);
+    if (cached !== undefined) return cached;
+    const value =
+      existsSync(path.join(dir, video)) && existsSync(path.join(dir, poster));
+    onDiskCache.set(key, value);
+    return value;
+  };
   return records.map((rec) => {
-    const block = bakedPreviewBlock(rec.id, dir);
+    const block = resolveBakedPreviewBlock(previews[rec.id], dir, isOnDisk);
     if (!block) return rec;
     const manifest = { ...((rec.manifest ?? {}) as Record<string, unknown>) };
     const od = { ...((manifest.od ?? {}) as Record<string, unknown>) };

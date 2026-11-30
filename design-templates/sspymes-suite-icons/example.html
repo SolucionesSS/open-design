@@ -1,0 +1,294 @@
+<!doctype html>
+<!--
+  SSPyMes+ Suite Icons deck (identidad de suites: Ventas D16b + RRHH C2, Contable y Proveeduria R3).
+  Self-contained slide deck, od.mode: deck. Artwork in assets/symbols/.
+  Nav runtime: keyboard + wheel + touch + dots, .slide.active sync,
+  no scrollIntoView, print/noscript fallbacks.
+-->
+<html lang="es-CR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SSPyMes+ · Iconos de suites — deck de revisión</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Sora:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap');
+  :root{
+    --bg:#f8fafc; --surface:#ffffff; --fg:#0f172a; --muted:#64748b;
+    --border:#e5e7eb; --accent:#0f5daa; --navy:#0b1d3a; --premium:#f2b200;
+    --font-display:'Sora',ui-sans-serif,system-ui,sans-serif;
+    --font-body:'DM Sans',ui-sans-serif,system-ui,sans-serif;
+    --font-mono:'JetBrains Mono',ui-monospace,monospace;
+    --c-cont:#075BFF; --c-ven:#16A34A; --c-pro:#EA580C; --c-rrh:#7C3AED;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    background:var(--bg); color:var(--fg); font-family:var(--font-body);
+    font-size:18px; line-height:1.5; -webkit-font-smoothing:antialiased;
+    display:flex; overflow-x:auto; overflow-y:hidden;
+    scroll-snap-type:x mandatory; scroll-behavior:smooth;
+  }
+  body::-webkit-scrollbar{display:none}
+  h1,h2,h3{text-wrap:balance} p{text-wrap:pretty}
+  .slide{
+    flex:0 0 100vw; width:100vw; height:100vh; scroll-snap-align:start;
+    padding:clamp(44px,6vw,88px) clamp(44px,7vw,104px);
+    display:flex; flex-direction:column; justify-content:center;
+    position:relative; overflow:hidden;
+  }
+  .slide.light{background:var(--bg);color:var(--fg)}
+  .slide.dark{background:var(--navy);color:#fff}
+  .slide.hero.center{align-items:center;text-align:center}
+  .eyebrow{font-family:var(--font-mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin:0 0 24px}
+  .eyebrow::before{content:"";display:inline-block;width:26px;height:8px;background:var(--premium);margin-right:12px;vertical-align:baseline}
+  .slide.dark .eyebrow{color:var(--premium)}
+  .h-hero{font-family:var(--font-display);font-size:clamp(52px,7vw,100px);line-height:1.03;letter-spacing:-.03em;margin:0 0 20px;max-width:18ch}
+  .h-xl{font-family:var(--font-display);font-size:clamp(36px,4.4vw,58px);line-height:1.1;letter-spacing:-.02em;margin:0 0 16px;max-width:22ch}
+  .lead{font-size:clamp(19px,1.5vw,23px);line-height:1.55;color:var(--muted);max-width:60ch;margin:0}
+  .slide.dark .lead{color:#cbd5e1}
+  .meta{font-family:var(--font-mono);font-size:13px;color:var(--muted)}
+  .slide.dark .meta{color:#94a3b8}
+  .rule{width:100%;max-width:1200px;margin:0 auto}
+  .icon-row{display:flex;gap:28px;justify-content:center;margin:36px 0 8px;flex-wrap:wrap}
+  .icon-cell{display:flex;flex-direction:column;align-items:center;gap:12px}
+  .icon-cell img{width:120px;height:120px;display:block;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:10px}
+  .slide.light .icon-cell img{background:var(--surface);border:1px solid var(--border)}
+  .icon-cell strong{font-family:var(--font-display);font-size:17px}
+  .icon-cell span{font-family:var(--font-mono);font-size:12px;color:var(--muted)}
+  .slide.dark .icon-cell span{color:#94a3b8}
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:32px}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:28px;display:grid;grid-template-columns:120px 1fr;gap:24px;align-items:center;text-align:left}
+  .card img{width:120px;height:120px;display:block}
+  .card h3{font-family:var(--font-display);font-size:26px;margin:0 0 6px}
+  .card p{margin:0;color:var(--muted);font-size:16.5px;line-height:1.5}
+  .card .sw{font-family:var(--font-mono);font-size:12px;margin-top:10px;display:block}
+  .slide.dark .card{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.14)}
+  .slide.dark .card p{color:#cbd5e1}
+  .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:32px}
+  .trio .col{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:26px;text-align:left}
+  .trio h3{font-family:var(--font-display);font-size:22px;margin:0 0 8px}
+  .trio p{color:var(--muted);font-size:16px;margin:0}
+  .trio img{width:88px;height:88px;margin-bottom:14px}
+  .scale-row{display:flex;align-items:flex-end;gap:36px;margin-top:30px;flex-wrap:wrap}
+  .scale-cell{display:flex;flex-direction:column;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px 22px;min-width:120px}
+  .scale-cell img{display:block}
+  .scale-cell strong{font-family:var(--font-mono);font-size:15px}
+  .scale-cell span{font-size:13px;color:var(--muted)}
+  .warn{margin-top:26px;border-left:6px solid var(--premium);padding:6px 0 6px 18px;color:var(--muted);font-size:17px;max-width:1000px;text-align:left}
+  .home-mock{display:grid;grid-template-columns:220px 1fr;gap:0;margin-top:30px;border:1px solid var(--border);border-radius:16px;overflow:hidden;max-width:1100px;background:var(--surface);text-align:left}
+  .mock-side{background:var(--navy);color:#fff;padding:22px 16px;display:flex;flex-direction:column;gap:10px}
+  .mock-side .wm{font-family:var(--font-display);font-weight:700;font-size:17px;margin-bottom:8px}
+  .mock-side .wm b{color:var(--premium);font-weight:700}
+  .mock-row{display:flex;align-items:center;gap:10px;font-size:14.5px;padding:7px 10px;border-radius:9px;color:#dbe4f0}
+  .mock-row.on{background:rgba(255,255,255,.12);color:#fff}
+  .mock-row img{width:22px;height:22px}
+  .mock-main{padding:24px 28px}
+  .mock-cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+  .mock-card{border:1px solid var(--border);border-radius:12px;padding:14px;display:flex;gap:12px;align-items:center}
+  .mock-card img{width:52px;height:52px}
+  .mock-card.off img{filter:grayscale(1);opacity:.55}
+  .mock-card strong{display:block;font-size:15.5px}
+  .mock-card small{color:var(--muted);font-size:13px}
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:30px;text-align:left}
+  .step{border-top:3px solid var(--premium);padding-top:14px}
+  .step .nb{font-family:var(--font-mono);font-size:12px;color:var(--accent);letter-spacing:.06em}
+  .step h3{font-family:var(--font-display);font-size:20px;margin:6px 0}
+  .step p{color:var(--muted);font-size:15px;margin:0}
+  .ask{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:20px 24px;margin-top:26px;max-width:900px;text-align:left;font-size:19px}
+  .ask b{color:var(--premium)}
+  .deck-counter{position:fixed;bottom:24px;right:32px;font-family:var(--font-mono);font-size:12px;color:var(--fg);background:var(--surface);padding:6px 12px;border-radius:999px;border:1px solid var(--border);letter-spacing:.04em;z-index:10}
+  .deck-hint{position:fixed;bottom:24px;left:32px;font-family:var(--font-mono);font-size:11px;color:var(--muted);letter-spacing:.04em;z-index:10}
+  .deck-progress{position:fixed;top:0;left:0;height:3px;background:var(--premium);width:0;z-index:10;transition:width .18s ease}
+  .dots{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:10}
+  .dots button{width:12px;height:12px;border-radius:50%;border:1px solid var(--muted);background:transparent;cursor:pointer;padding:0}
+  .dots button[aria-current="true"]{background:var(--premium);border-color:var(--premium)}
+  .foot-note{margin-top:28px}
+  @media print{
+    body{display:block;overflow:visible}
+    .slide{height:100vh;page-break-after:always;break-after:page}
+    .deck-counter,.deck-hint,.dots,.deck-progress{display:none!important}
+  }
+</style>
+<noscript><style>body{display:block;overflow:auto}.slide{height:auto;min-height:100vh}</style></noscript>
+</head>
+<body>
+
+<section class="slide hero dark center" data-screen-label="01 Portada">
+  <div class="rule">
+    <p class="eyebrow">SSPyMes+ · Identidad de suites · Nov 2026</p>
+    <h1 class="h-hero">Cuatro suites.<br>Cuatro símbolos.</h1>
+    <div class="icon-row">
+      <div class="icon-cell"><img src="assets/symbols/r3-contable-brand.svg" alt="Suite Contable" /><strong>Contable</strong><span>equilibrio</span></div>
+      <div class="icon-cell"><img src="assets/symbols/ventas-color.svg" alt="Suite Ventas" /><strong>Ventas</strong><span>intercambio</span></div>
+      <div class="icon-cell"><img src="assets/symbols/r3-proveeduria-brand.svg" alt="Suite Proveeduría" /><strong>Proveeduría</strong><span>integración</span></div>
+      <div class="icon-cell"><img src="assets/symbols/rrhh-color.svg" alt="Suite RRHH" /><strong>RRHH</strong><span>equipo</span></div>
+    </div>
+    <p class="lead" style="margin:20px auto 0">Versión <b>brand</b> con el tratamiento de la guía oficial: gradientes <span class="meta">objectBoundingBox</span> + sombra 0.16 solo en nodos, igual que <span class="meta">isotipo.svg</span>.</p>
+    <p class="meta foot-note">01 / 08 · ← → · scroll · swipe · puntos para navegar</p>
+  </div>
+</section>
+
+<section class="slide light" data-screen-label="02 Sistema">
+  <div class="rule">
+    <p class="eyebrow">Sistema · tres versiones, una geometría</p>
+    <h2 class="h-xl">El mismo símbolo, tres acabados.</h2>
+    <div class="trio">
+      <div class="col"><img src="assets/symbols/ventas-color.svg" alt="Versión brand" /><h3>brand</h3><p>Tarjetas grandes y marca. Gradientes + sombra del isotipo SS. Es lo que ves en la portada.</p></div>
+      <div class="col"><img src="assets/symbols/ventas-master.svg" alt="Versión flat" /><h3>flat · master</h3><p>UI funcional: tablas, rails 16–24 px. Tintas planas, sin filtros. Auditoría 99–100/100.</p></div>
+      <div class="col" style="background:var(--navy);border-color:var(--navy)"><img src="assets/symbols/ventas-on-dark.svg" alt="Versión blanca" /><h3 style="color:#fff">white</h3><p style="color:#cbd5e1">Sidebar navy a 22 px. La marca oscura sobre navy no pasaría contraste.</p></div>
+    </div>
+    <p class="warn">Regla senior: los gradientes se reservan a tarjetas y marca. En UI densa se usa flat — igual que la guía oficial reserva el volumen al isotipo y ofrece planas.</p>
+  </div>
+</section>
+
+<section class="slide light" data-screen-label="03 Contable y Ventas">
+  <div class="rule">
+    <p class="eyebrow">Detalle · 01–02</p>
+    <h2 class="h-xl">Equilibrio y crecimiento.</h2>
+    <div class="cards">
+      <div class="card"><img src="assets/symbols/r3-contable-brand.svg" alt="Contable" /><div><h3>Contable</h3><p>Doble luna + nodo navy profundo. Es el único símbolo con equity: evoluciona el logo actual conservando masa doble, núcleo y color.</p><span class="sw">flat #001A5F / #075BFF · nodo navy</span></div></div>
+      <div class="card"><img src="assets/symbols/ventas-color.svg" alt="Ventas" /><div><h3>Ventas</h3><p>Dos etiquetas apiladas —cotización y factura— con perforación real. Verde intercambio, sin documento ni check.</p><span class="sw">flat #16A34A · small = una etiqueta (16–20 px)</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide dark" data-screen-label="04 Proveeduria y RRHH">
+  <div class="rule">
+    <p class="eyebrow">Detalle · 03–04</p>
+    <h2 class="h-xl">Integración y comunidad.</h2>
+    <div class="cards">
+      <div class="card"><img src="assets/symbols/r3-proveeduria-brand.svg" alt="Proveeduría" /><div><h3>Proveeduría</h3><p>Hexágono + cubo integrado, ya crecido. Naranja abastecimiento. A 16 px el cubo se empasta: necesita corte small.</p><span class="sw">flat #EA580C · small = hexágono solo</span></div></div>
+      <div class="card"><img src="assets/symbols/rrhh-color.svg" alt="RRHH" /><div><h3>RRHH</h3><p>Tres personas con profundidad: el equipo por delante. Morado comunidad, sin organigrama ni letras.</p><span class="sw">flat #7C3AED · small = una persona (16–20 px)</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide light" data-screen-label="05 Escala">
+  <div class="rule">
+    <p class="eyebrow">Escala real · flat</p>
+    <h2 class="h-xl">De 64 a 16 px, sin esconder nada.</h2>
+    <div class="scale-row">
+      <div class="scale-cell"><img src="assets/symbols/r3-contable-flat.svg" width="64" height="64" alt="64" /><strong>64</strong><span>cards</span></div>
+      <div class="scale-cell"><img src="assets/symbols/r3-contable-flat.svg" width="32" height="32" alt="32" /><strong>32</strong><span>headers</span></div>
+      <div class="scale-cell"><img src="assets/symbols/r3-contable-flat.svg" width="24" height="24" alt="24" /><strong>24</strong><span>rails</span></div>
+      <div class="scale-cell"><img src="assets/symbols/r3-proveeduria-flat.svg" width="16" height="16" alt="16" /><strong>16</strong><span>pierde cubo</span></div>
+      <div class="scale-cell"><img src="assets/symbols/ventas-small.svg" width="16" height="16" alt="16" /><strong>16</strong><span>corte small</span></div>
+      <div class="scale-cell"><img src="assets/symbols/rrhh-small.svg" width="16" height="16" alt="16" /><strong>16</strong><span>corte small</span></div>
+    </div>
+    <p class="warn">Contable aguanta 16 px. Ventas y RRHH usan corte small a 16–20 px. Proveeduría pierde el cubo: necesita corte small. Si van a tabla de módulos o favicon: usar los small. Lo documento, no lo escondo.</p>
+  </div>
+</section>
+
+<section class="slide light" data-screen-label="06 Home">
+  <div class="rule">
+    <p class="eyebrow">Aplicación · Home real</p>
+    <h2 class="h-xl">Así se ven en tu pantalla.</h2>
+    <div class="home-mock">
+      <div class="mock-side"><div class="wm">SSPyMes<b>+</b></div>
+        <div class="mock-row"><img src="assets/symbols/r3-contable-white.svg" alt="" />Contable</div>
+        <div class="mock-row"><img src="assets/symbols/ventas-on-dark.svg" alt="" />Ventas</div>
+        <div class="mock-row"><img src="assets/symbols/r3-proveeduria-white.svg" alt="" />Proveeduría</div>
+        <div class="mock-row"><img src="assets/symbols/rrhh-on-dark.svg" alt="" />RRHH</div>
+      </div>
+      <div class="mock-main"><span class="meta">Tarjetas · versión brand</span>
+        <div class="mock-cards">
+          <div class="mock-card"><img src="assets/symbols/r3-contable-brand.svg" alt="Contable" /><div><strong>Contable</strong><small>Habilitado · Abrir suite</small></div></div>
+          <div class="mock-card"><img src="assets/symbols/ventas-color.svg" alt="Ventas" /><div><strong>Ventas</strong><small>Habilitado · Abrir suite</small></div></div>
+          <div class="mock-card off"><img src="assets/symbols/r3-proveeduria-brand.svg" alt="Proveeduría" /><div><strong>Proveeduría</strong><small>Requiere licencia</small></div></div>
+          <div class="mock-card off"><img src="assets/symbols/rrhh-color.svg" alt="RRHH" /><div><strong>RRHH</strong><small>Próximamente</small></div></div>
+        </div>
+      </div>
+    </div>
+    <p class="meta foot-note">Ver interactivo: design-templates/sspymes-suite-home/example.html (master/color/on-dark/small por suite) · grayscale = estado de licencia, nunca solo color.</p>
+  </div>
+</section>
+
+<section class="slide hero light center" data-screen-label="07 Reglas">
+  <div class="rule">
+    <p class="eyebrow">Escalabilidad · quinta suite</p>
+    <h2 class="h-xl">Cómo entra una suite nueva sin rediseñar.</h2>
+    <div class="steps">
+      <div class="step"><span class="nb">01</span><h3>Dos masas + nodo</h3><p>Misma construcción, nueva topología. Nunca rotar una figura existente.</p></div>
+      <div class="step"><span class="nb">02</span><h3>Paleta propia</h3><p>Masa A oscura + masa B brillante de tokens. Sin gradientes en UI densa.</p></div>
+      <div class="step"><span class="nb">03</span><h3>Tres versiones</h3><p>brand / flat / white desde el día uno, misma geometría.</p></div>
+      <div class="step"><span class="nb">04</span><h3>Corte small</h3><p>Si a 16 px se pierde detalle, se entrega variante simplificada.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide hero dark center" data-screen-label="08 Decision">
+  <div class="rule">
+    <p class="eyebrow">Checkpoint · tu turno</p>
+    <h2 class="h-hero">¿Cerramos el kit?</h2>
+    <div class="ask">① Ventas D16b + RRHH C2 aprobados · ② gradientes solo en tarjetas · ③ kits cerrados (master/mono/color/on-dark/small + sprite + registry + componente) · ④ pendiente: llevar a sspymes-core y registrar marcas.</div>
+    <p class="meta foot-note">08 / 08 · ventas-{master,mono,color,on-dark,small} + rrhh-{…} en assets/symbols · Contable y Proveeduría siguen en R3 · auditoría planos 99–100/100</p>
+  </div>
+</section>
+
+<div class="deck-progress" id="deck-progress" aria-hidden="true"></div>
+<div class="deck-counter" id="deck-counter">1 / 8</div>
+<div class="deck-hint">← / → · scroll · swipe</div>
+<nav class="dots" id="dots" aria-label="Slides"></nav>
+
+<script>
+(function(){
+  var slides=document.querySelectorAll('.slide');
+  var counter=document.getElementById('deck-counter');
+  var progress=document.getElementById('deck-progress');
+  var dots=document.getElementById('dots');
+  var KEY='od-deck-pos-suites';
+  var active=0, wheelAcc=0, wheelCool=0;
+  function scrollContainers(){return [document.scrollingElement,document.documentElement,document.body].filter(Boolean).filter(function(el,ix,arr){return arr.indexOf(el)===ix});}
+  function activeScrollLeft(){var b=0,cs=scrollContainers();for(var i=0;i<cs.length;i++){try{var l=Number(cs[i].scrollLeft)||0;if(Math.abs(l)>Math.abs(b))b=l;}catch(_){}}return b;}
+  function scroller(){var cs=scrollContainers(),best=cs[0]||document.documentElement,bs=-1;for(var i=0;i<cs.length;i++){var el=cs[i],s=Math.max(0,(el.scrollWidth||0)-(el.clientWidth||0))+Math.abs(Number(el.scrollLeft)||0)*2;if(s>bs){best=el;bs=s;}}return best;}
+  function scrollToLeft(l,beh){var cs=scrollContainers();for(var i=0;i<cs.length;i++){try{cs[i].scrollTo({left:l,behavior:beh||'smooth'});}catch(_){try{cs[i].scrollLeft=l;}catch(__){}}}}
+  function paint(){
+    for(var i=0;i<slides.length;i++){slides[i].classList.toggle('active',i===active);slides[i].classList.toggle('is-active',i===active);}
+    var btns=dots.querySelectorAll('button');
+    for(var j=0;j<btns.length;j++){if(j===active){btns[j].setAttribute('aria-current','true');}else{btns[j].removeAttribute('aria-current');}}
+    if(counter)counter.textContent=(active+1)+' / '+slides.length;
+    if(progress)progress.style.width=(((active+1)/slides.length)*100)+'%';
+    try{localStorage.setItem(KEY,String(active));}catch(_){}
+    try{window.parent.postMessage({type:'od:slide-state',protocolVersion:1,active:active,count:slides.length},'*');}catch(_){}
+  }
+  function go(i){active=Math.max(0,Math.min(slides.length-1,i));paint();scrollToLeft(active*window.innerWidth,'smooth');}
+  function sync(){var i=Math.round(activeScrollLeft()/window.innerWidth);if(i!==active&&i>=0&&i<slides.length){active=i;paint();}}
+  for(var d=0;d<slides.length;d++){(function(ix){var b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Ir a slide '+(ix+1));b.addEventListener('click',function(e){e.stopPropagation();go(ix);focusDeck();});dots.appendChild(b);})(d);}
+  function onKey(e){
+    if(e.defaultPrevented)return;var t=e.target;
+    if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable))return;
+    if(e.metaKey||e.ctrlKey||e.altKey)return;
+    if(e.key==='ArrowRight'||e.key==='ArrowDown'||e.key==='PageDown'||e.key===' '){e.preventDefault();go(active+1);}
+    else if(e.key==='ArrowLeft'||e.key==='ArrowUp'||e.key==='PageUp'){e.preventDefault();go(active-1);}
+    else if(e.key==='Home'){e.preventDefault();go(0);}
+    else if(e.key==='End'){e.preventDefault();go(slides.length-1);}
+  }
+  window.addEventListener('keydown',onKey,true);
+  document.addEventListener('keydown',onKey,true);
+  document.addEventListener('scroll',sync,{passive:true,capture:true});
+  window.addEventListener('scroll',sync,{passive:true});
+  window.addEventListener('wheel',function(e){
+    var now=Date.now();if(now<wheelCool)return;
+    wheelAcc+=(e.deltaX||0)+(e.deltaY||0);
+    if(Math.abs(wheelAcc)>60){if(wheelAcc>0)go(active+1);else go(active-1);wheelAcc=0;wheelCool=now+800;}
+  },{passive:true});
+  var tx=0,ty=0;
+  document.addEventListener('touchstart',function(e){if(e.touches&&e.touches[0]){tx=e.touches[0].clientX;ty=e.touches[0].clientY;}},{passive:true});
+  document.addEventListener('touchend',function(e){
+    if(!e.changedTouches||!e.changedTouches[0])return;
+    var dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;
+    if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){if(dx<0)go(active+1);else go(active-1);}
+  },{passive:true});
+  document.body.setAttribute('tabindex','-1');document.body.style.outline='none';
+  function focusDeck(){try{window.focus();document.body.focus({preventScroll:true});}catch(_){}}
+  document.addEventListener('mousedown',focusDeck);
+  window.addEventListener('load',focusDeck);focusDeck();
+  try{window.parent.postMessage({type:'od:deck-ready',protocolVersion:1,capabilities:['absolute-navigation','state-events']},'*');}catch(_){}
+  window.addEventListener('message',function(ev){var d=ev&&ev.data;if(!d||d.type!=='od:slide')return;if(d.action==='go'&&typeof d.index==='number')go(Math.floor(d.index));else if(d.action==='next')go(active+1);else if(d.action==='prev')go(active-1);else if(d.action==='first')go(0);else if(d.action==='last')go(slides.length-1);});
+  try{var s=parseInt(localStorage.getItem(KEY)||'0',10);if(!isNaN(s)&&s>=0&&s<slides.length){active=s;scrollToLeft(s*window.innerWidth,'instant');}}catch(_){}
+  window.addEventListener('resize',function(){scrollToLeft(active*window.innerWidth,'instant');});
+  paint();
+})();
+</script>
+</body>
+</html>

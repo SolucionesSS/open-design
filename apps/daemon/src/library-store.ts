@@ -345,6 +345,27 @@ export function findReferencedAssetByOrigin(
 }
 
 /**
+ * Existence-only variant of {@link findReferencedAssetByOrigin} for the hot
+ * reconcile guard: one indexed `SELECT 1`, no fat-row fetch, no source-row
+ * hydration. The reconcile loop calls this once per project file (thousands of
+ * times per pass), so hydrating full records just to test existence showed up
+ * as thousands of wasted queries per Library open.
+ */
+export function hasReferencedAssetByOrigin(
+  db: SqliteDb,
+  originProjectId: string,
+  relPath: string,
+): boolean {
+  const row = db
+    .prepare(
+      `SELECT 1 FROM library_assets
+        WHERE origin_project_id = ? AND rel_path = ? LIMIT 1`,
+    )
+    .get(originProjectId, relPath) as { '1'?: number } | undefined;
+  return Boolean(row);
+}
+
+/**
  * Whether a `design-system` source row already exists for a design system id.
  * The reconcile sync registers exactly one card per design system, so this is
  * its "already synced?" short-circuit (no manifest read / preview hashing).
